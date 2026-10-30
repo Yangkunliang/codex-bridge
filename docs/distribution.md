@@ -18,6 +18,8 @@
 
 0.4.4 通用构建还包含 `install-panel.mjs`。可用 `node install-panel.mjs --verify-only` 只校验，或 `node install-panel.mjs --install-only` 先安装而不导入本人配置；有配置时使用 `--owner-config <本人文件>`。不要将两种安装模式同时使用。既有 v0.4.3 Windows ZIP 不会被静默更换，其原 PowerShell 安装流程保持有效。
 
+升级时若更换了解压目录，而同名来源仍指向旧目录，CLI 会拒绝注册新来源，Node 安装器显示 `MARKETPLACE_REGISTRATION_FAILED`，本人配置不会因此被覆盖。先用 `codex plugin marketplace list` 核对仅属于本项目的来源；保留旧目录，再用 `codex plugin marketplace remove codex-bridge-local-panel` 移除该来源注册，最后从新目录重新安装。不要移除其他 marketplace，也不删除 owner 文件或数据库。若新安装失败，保留现场并重新注册已保存的旧来源目录，不盲目重复安装。
+
 ## 打开与协作
 
 - 从宿主显示的 Codex Bridge 侧栏入口或聊天面板入口打开；具体入口由客户端提供。如果当前客户端未显示入口，在参与协作的聊天里说“打开 Codex Bridge 协作面板”，即可调用标准只读打开工具。
