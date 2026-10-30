@@ -10,3 +10,22 @@ build/
 __pycache__/
 .DS_Store
 Thumbs.db
+
+# Local collaboration credentials and runtime state
+owner.json
+owner-*.json
+relay.json
+relay-*.json
+profiles.json
+profiles-*.json
+*.sqlite
+*.sqlite-*
+*.db
+*.db-wal
+*.db-shm
+
+# TLS private material
+*.key
+*.pem
+*.p12
+*.pfx
