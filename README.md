@@ -2,6 +2,12 @@
 
 独立的 Codex 会话协作插件。双方通过一次性授权码连接，各自选择允许参与的聊天，由 Skill 指导问题交接和证据核对。只在当前独立项目开发，不修改 star-create 或旧桥接项目。
 
+## 下载与安装
+
+源码保存在 [GitHub 私有仓库](https://github.com/Yangkunliang/codex-bridge)。在有仓库访问权限的 GitHub 账号登录后，前往 [0.4.3 Windows 测试版](https://github.com/Yangkunliang/codex-bridge/releases/tag/v0.4.3)，下载 `codex-bridge-0.4.3-windows.zip` 及其 `.sha256` 校验文件。安装包包含运行依赖，使用步骤见 [安装与分发](docs/distribution.md)。
+
+跨电脑使用还需要双方能访问的可信 HTTPS 协作服务，以及各自独立的本人配置；这些凭据和本机运行数据不放入仓库或发行包。当前发布标记为测试版，真实双机验收仍待完成。
+
 ## 当前本机版本 0.4.3（2026-10-23）
 
 2026-10-30 新增无人值守入口 `npm run test:acceptance`，9 个阶段已实际全程跑通：102 项业务、13 项模拟协议往返、34 项界面、4 项 HTTPS，以及打包解压、隔离安装和完整性检查；真实模型调用为 0，不需要逐步操作聊天或确认卡片。真实本人确认、真实模型收发和双机仍单独列为现场验收。见 [无人值守测试与报告](docs/unattended-testing.md)。
