@@ -18,7 +18,6 @@ New-Item -Path $releaseRoot -ItemType Directory | Out-Null
 & node (Join-Path $PSScriptRoot 'package-panel.mjs') --reuse-dependencies --output $marketplaceRoot
 if ($LASTEXITCODE -ne 0) { throw '发行包构建失败。' }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'install-panel.ps1') -Destination (Join-Path $marketplaceRoot 'install-panel.ps1')
-Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/distribution.md') -Destination (Join-Path $marketplaceRoot 'README.md')
 Copy-Item -LiteralPath (Join-Path $projectRoot 'deploy') -Destination (Join-Path $marketplaceRoot 'deploy') -Recurse -Force
 $manifest = Get-Content -LiteralPath (Join-Path $marketplaceRoot 'plugins/codex-bridge/.mcp.json') -Raw -Encoding UTF8
 if ($manifest.Contains('CODEX_BRIDGE_CONFIG_PATH":') -or !$manifest.Contains('"cwd": "."')) { throw '拒绝分发本机验收配置。' }

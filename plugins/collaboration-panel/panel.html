@@ -153,7 +153,7 @@
     else if(name==='cancel'||name==='disconnect')await mutate({action:name});
   });
   if(parent===window){$('#screen').innerHTML='<h2>请从 Codex 打开协作面板</h2><p>独立打开 HTML 不会连接或授权任何会话。</p>';return;}
-  request('ui/initialize',{appInfo:{name:'codex-bridge-panel',version:'0.4.3'},appCapabilities:{availableDisplayModes:supported},protocolVersion:'2026-01-26'}).then(async result=>{
+  request('ui/initialize',{appInfo:{name:'codex-bridge-panel',version:'0.4.4'},appCapabilities:{availableDisplayModes:supported},protocolVersion:'2026-01-26'}).then(async result=>{
     context=result.hostContext||{};applyTheme();ready=true;parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/initialized',params:{}},'*');await refresh();if(!['pip','fullscreen'].includes(context.displayMode)&&context.availableDisplayModes?.includes('fullscreen'))void changeMode('fullscreen');
   }).catch(()=>notify('无法连接客户端，请重新打开面板。',true));
 })();

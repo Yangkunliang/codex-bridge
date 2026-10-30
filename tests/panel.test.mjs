@@ -9,7 +9,7 @@ import { createPanelServer, panelUri } from '../src/panel-mcp.mjs';
 test('runtime diagnostics distinguish configured adapters from an available service',async()=>{
   const service={...createPanelService(),runtimeStatus:()=>({desktopConnected:true,relayConfigured:true,executorContextAvailable:true})};
   const server=createPanelServer(service),client=new Client({name:'health-check',version:'1'}),[left,right]=InMemoryTransport.createLinkedPair();
-  try{await server.connect(left);await client.connect(right);const result=JSON.parse((await client.callTool({name:'bridge_runtime_status',arguments:{}})).content[0].text);assert.equal(result.relayConfigured,true);assert.equal(result.serviceAvailable,false);assert.equal(result.version,'0.4.3');assert.equal(result.connectionState,'idle');}
+  try{await server.connect(left);await client.connect(right);const result=JSON.parse((await client.callTool({name:'bridge_runtime_status',arguments:{}})).content[0].text);assert.equal(result.relayConfigured,true);assert.equal(result.serviceAvailable,false);assert.equal(result.version,'0.4.4');assert.equal(result.connectionState,'idle');}
   finally{await client.close();await server.close();}
 });
 

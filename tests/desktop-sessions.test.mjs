@@ -47,4 +47,8 @@ test('desktop bootstrap accepts supported official package upgrades and rejects 
   const legacy=await create('0.1.5');assert.equal((await desktopBootstrap(env)).cwd,legacy);
   const upgraded=await create('0.1.6');assert.equal((await desktopBootstrap(env)).cwd,upgraded);
   await create('0.1.6','Unverified');await assert.rejects(desktopBootstrap(env),/DESKTOP_PACKAGE_UNVERIFIED/);
+  await create('0.1.6');const current=await create('26.1021.31345');
+  const supported=await desktopBootstrap({...env,CODEX_CLI_PATH:'trusted-cli',UNRELATED_SECRET:'not-forwarded'});
+  assert.equal(supported.cwd,current);assert.equal(supported.env.CODEX_APP_TOOLS_DEFERRED,'0');assert.equal(supported.env.CODEX_CLI_PATH,'trusted-cli');assert.equal(supported.env.UNRELATED_SECRET,undefined);
+  await create('26.1021.31345','Unverified');await assert.rejects(desktopBootstrap(env),/DESKTOP_PACKAGE_UNVERIFIED/);
 });

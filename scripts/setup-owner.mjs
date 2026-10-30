@@ -1,13 +1,16 @@
 import { readFile,mkdir,writeFile,copyFile,rename,unlink } from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { resolve,join } from 'node:path';
+import { resolve,join,dirname,isAbsolute } from 'node:path';
 import { homedir } from 'node:os';
-import { randomUUID } from 'node:crypto';
+import { randomUUID,X509Certificate } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseOwnerConfig } from '../src/runtime-config.mjs';
 
 export async function setupOwner({source,home=process.env.CODEX_HOME||join(homedir(),'.codex'),replace=false}){
-  const config=parseOwnerConfig(JSON.parse(await readFile(source,'utf8')));
+  const value=JSON.parse(await readFile(source,'utf8'));
+  if(typeof value.relayCaCertificate==='string'&&!isAbsolute(value.relayCaCertificate))value.relayCaCertificate=resolve(dirname(resolve(source)),value.relayCaCertificate);
+  const config=parseOwnerConfig(value);
+  if(config.relayCaCertificate)new X509Certificate(await readFile(config.relayCaCertificate));
   const directory=join(resolve(home),'codex-bridge'),destination=join(directory,'owner.json');
   await mkdir(directory,{recursive:true,mode:0o700});
   let backup;

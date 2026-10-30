@@ -13,7 +13,7 @@ for(const name of ['.codex-plugin','.mcp.json'])await cp(new URL(`plugins/collab
 await mkdir(new URL('src/',target),{recursive:true});
 for(const name of ['bridge.mjs','panel-service.mjs','panel-mcp.mjs','run-panel.mjs','codex-sessions.mjs','desktop-sessions.mjs','delivery-journal.mjs','relay-client.mjs','local-authority.mjs','live-panel-service.mjs','runtime-bootstrap.mjs','runtime-router.mjs','executor-context.mjs','runtime-config.mjs','managed-relay.mjs','run-managed-relay.mjs','relay-service.mjs'])await cp(new URL(`src/${name}`,root),new URL(`src/${name}`,target));
 await mkdir(new URL('scripts/',target),{recursive:true});
-for(const name of ['setup-owner.mjs','init-relay.mjs','run-relay.mjs'])await cp(new URL('scripts/'+name,root),new URL('scripts/'+name,target));
+for(const name of ['setup-owner.mjs','init-relay.mjs','init-lan-relay.mjs','run-relay.mjs'])await cp(new URL('scripts/'+name,root),new URL('scripts/'+name,target));
 await mkdir(new URL('plugins/collaboration-panel/',target),{recursive:true});
 await cp(new URL('plugins/collaboration-panel/panel.html',root),new URL('plugins/collaboration-panel/panel.html',target));
 await cp(new URL('.agents/skills/codex-bridge/',root),new URL('skills/codex-bridge/',target),{recursive:true});
@@ -63,6 +63,8 @@ async function inventory(directory,skipBin=false){
 const files=await inventory(target),bundleSha256=createHash('sha256').update(JSON.stringify(files)).digest('hex');
 await writeFile(new URL('bundle-integrity.json',output),JSON.stringify({version:manifest.version,...(configPath?{installedRoot}:{}),bundleSha256,files},null,2));
 await cp(new URL('scripts/install-panel.mjs',root),new URL('install-panel.mjs',output));
-await cp(new URL('docs/distribution.md',root),new URL('README.md',output));
-await cp(new URL('docs/macos-installation.md',root),new URL('macos-installation.md',output));
+for(const [source,name] of [['distribution.md','README.md'],['macos-installation.md','macos-installation.md'],['network-setup.md','network-setup.md']]){
+  const text=(await readFile(new URL('docs/'+source,root),'utf8')).replaceAll('../.agents/skills/codex-bridge/references/usage-guide.md','plugins/codex-bridge/skills/codex-bridge/references/usage-guide.md').replaceAll('(distribution.md)','(README.md)');
+  await writeFile(new URL(name,output),text);
+}
 console.log(`Panel prepared only, NOT installed. ${files.length} files; SHA-256 ${bundleSha256}`);

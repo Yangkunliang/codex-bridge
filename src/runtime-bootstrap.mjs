@@ -33,7 +33,7 @@ async function createOwnerRuntime(env=process.env) {
       const namespace=createHash('sha256').update(config.relayUrl+'\0'+config.ownerToken).digest('hex').slice(0,32);
       directory=join(config.stateDirectory || join(home,'codex-bridge','state'),namespace);await mkdir(directory,{recursive:true,mode:0o700});
       authority=new LocalAuthority(join(directory,'authority.sqlite'));
-      relay=new RelayClient({url:config.relayUrl,token:config.ownerToken,requestTimeoutMs:config.requestTimeoutMs,beforeConnect:config.managedRelay?()=>ensureManagedRelay(config):undefined});runtime.relayConfigured=true;
+      relay=new RelayClient({url:config.relayUrl,token:config.ownerToken,requestTimeoutMs:config.requestTimeoutMs,beforeConnect:config.managedRelay?()=>ensureManagedRelay(config):undefined,...(config.relayCaCertificate?{ca:await readFile(config.relayCaCertificate)}:{})});runtime.relayConfigured=true;
     }
     desktop=new DesktopSessions({bootstrap,requestTimeoutMs:config?.requestTimeoutMs||20000,
       journal:directory?new DeliveryJournal(join(directory,'deliveries')):undefined,authorize:body=>service?.leaseFor?.(body)||null});

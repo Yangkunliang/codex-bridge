@@ -13,8 +13,12 @@ Thumbs.db
 
 # Local collaboration credentials and runtime state
 owner.json
+owner.json.backup-*
+owner.json.tmp-*
 owner-*.json
 relay.json
+relay.json.lock
+relay.json.stop
 relay-*.json
 profiles.json
 profiles-*.json
@@ -29,3 +33,4 @@ profiles-*.json
 *.pem
 *.p12
 *.pfx
+certificate-request.cnf

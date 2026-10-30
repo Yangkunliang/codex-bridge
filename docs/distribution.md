@@ -16,7 +16,7 @@
 
 安装不授予任何会话权限，不启动模型，不自动重启 Codex。请在其他任务结束后重新打开客户端。安装目录可以包含空格和中文；保留整个目录以便来源注册继续有效。若 PATH 中尚无 Node.js 或 Codex CLI，安装器会明确停止。
 
-`main` 新增的通用构建还包含 `install-panel.mjs`。可用 `node install-panel.mjs --verify-only` 只校验，或 `node install-panel.mjs --install-only` 先安装而不导入本人配置；有配置时使用 `--owner-config <本人文件>`。不要将两种安装模式同时使用。既有 v0.4.3 Windows ZIP 不会被静默更换，其原 PowerShell 安装流程保持有效。
+0.4.4 通用构建还包含 `install-panel.mjs`。可用 `node install-panel.mjs --verify-only` 只校验，或 `node install-panel.mjs --install-only` 先安装而不导入本人配置；有配置时使用 `--owner-config <本人文件>`。不要将两种安装模式同时使用。既有 v0.4.3 Windows ZIP 不会被静默更换，其原 PowerShell 安装流程保持有效。
 
 ## 打开与协作
 
@@ -34,6 +34,8 @@
 管理员可创建 `<relay.json完整路径>.stop` 或其所在目录的 `.stop` 文件停止并禁止自动恢复。删除停止标记属于管理员明确恢复操作。锁损坏、PID 被复用或恢复锁遗留时保持停用，由管理员确认进程已退出后处理相应私有锁文件；不要删除正在使用的 SQLite。
 
 ## 跨电脑服务
+
+同网和异地都支持，详见 [服务配置步骤](network-setup.md) 与 [Skill 使用指南](../.agents/skills/codex-bridge/references/usage-guide.md)。局域网可以使用准备工具生成的本地证书，并仅由各端本人配置对指定服务信任；公网可使用正常可信域名证书。
 
 管理员在服务电脑上用包内脚本生成两份独立配置：
 

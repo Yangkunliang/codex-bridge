@@ -98,7 +98,7 @@ test('portable CLI requires one explicit installation mode and keeps invalid arg
 test('fresh and reused dependency builds omit npm executable links while preserving runtime modules',async t=>{
   const directory=await temporary(t),project=join(directory,'source project');await mkdir(join(project,'scripts'),{recursive:true});
   for(const name of ['src','plugins/collaboration-panel','.agents/skills/codex-bridge'])await cp(resolve(name),join(project,name),{recursive:true});
-  for(const name of ['scripts/package-panel.mjs','scripts/install-panel.mjs','scripts/setup-owner.mjs','scripts/init-relay.mjs','scripts/run-relay.mjs','package-lock.json','docs/distribution.md','docs/macos-installation.md']){
+  for(const name of ['scripts/package-panel.mjs','scripts/install-panel.mjs','scripts/setup-owner.mjs','scripts/init-relay.mjs','scripts/init-lan-relay.mjs','scripts/run-relay.mjs','package-lock.json','docs/distribution.md','docs/macos-installation.md','docs/network-setup.md']){
     await mkdir(dirname(join(project,name)),{recursive:true});await cp(resolve(name),join(project,name));
   }
   await mkdir(join(project,'node_modules/example'),{recursive:true});await writeFile(join(project,'node_modules/example/index.js'),'export const fixture = true;');
@@ -107,10 +107,14 @@ test('fresh and reused dependency builds omit npm executable links while preserv
   for(const reuse of [false,true]){
     const output=join(directory,reuse?'reused bundle':'fresh bundle');
     await exec(process.execPath,[join(project,'scripts/package-panel.mjs'),'--output',output,...(reuse?['--reuse-dependencies']:[])]);
-    const result=await verifyBundle(output);assert.equal(result.version,'0.4.3');
+    const result=await verifyBundle(output);assert.equal(result.version,JSON.parse(await readFile('package.json','utf8')).version);
     const files=JSON.parse(await readFile(join(output,'bundle-integrity.json'),'utf8')).files;
     assert.equal(files.some(([name])=>name.includes('/.bin/')),false);assert.equal(files.some(([name])=>name==='node_modules/example/index.js'),true);
     assert.deepEqual(await readdir(join(output,'plugins/codex-bridge/node_modules')),['example']);
+    for(const name of ['README.md','macos-installation.md','network-setup.md']){
+      const document=await readFile(join(output,name),'utf8');
+      for(const match of document.matchAll(/\]\(([^)]+)\)/g))if(!match[1].includes('://')&&!match[1].startsWith('#'))await readFile(join(output,match[1].split('#')[0]));
+    }
     assert.equal(await readFile(join(binaries,'fake-bin'),'utf8'),'never shipped');
   }
 });

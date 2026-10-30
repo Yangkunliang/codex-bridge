@@ -181,7 +181,7 @@ export async function startRelay({storagePath,owners,host='127.0.0.1',port=0,tls
   // launch on an occupied port must not invalidate the running server's DB.
   try{state=new RelayState(storagePath,credentials.map(x=>x.id));}
   catch(error){await new Promise(resolve=>server.close(resolve));throw error;}
-  return {url:`${tls?'https':'http'}://${host==='::1'?'[::1]':host}:${server.address().port}`,
+  return {url:`${tls?'https':'http'}://${host.includes(':')?'['+host+']':host}:${server.address().port}`,
     async close(){closing=true;for(const worker of workers.values()){
       for(const [id,claim]of worker.claims)try{state.core.forOwner(worker.owner).finish(claim.connectionId,id,claim.claimId,false);}catch{/* already terminal */}
       worker.res.end();

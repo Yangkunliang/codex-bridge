@@ -87,6 +87,9 @@ test('relay restart preserves grants, cancelled states and original operation re
 test('relay client refuses cleartext remote endpoints and credential-bearing URLs',()=>{
   assert.throws(()=>new RelayClient({url:'http://example.com',token:'x',requestTimeoutMs:1}),/TLS_REQUIRED/);
   assert.throws(()=>new RelayClient({url:'https://user:pass@example.com',token:'x',requestTimeoutMs:1}),/INVALID_RELAY_URL/);
+  for(const url of ['https://192.0.2.10:8443','https://bridge.example.com'])assert.doesNotThrow(()=>new RelayClient({url,token:'synthetic',requestTimeoutMs:1000}));
+  assert.throws(()=>new RelayClient({url:'http://127.0.0.1:8443',token:'x',requestTimeoutMs:1000,ca:'synthetic'}),/INVALID_RELAY_CA/);
+  assert.throws(()=>new RelayClient({url:'https://bridge.example.com',token:'x',requestTimeoutMs:1000,ca:{}}),/INVALID_RELAY_CA/);
 });
 
 test('original receipts remain readable after replacement connection without exposing bodies or reusing identities',async t=>{

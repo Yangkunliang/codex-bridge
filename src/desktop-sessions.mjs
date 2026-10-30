@@ -14,14 +14,19 @@ export async function desktopBootstrap(env=process.env) {
   if (!env.CODEX_APP_TOOLS_PIPE_PATH) throw new Error('DESKTOP_CONTEXT_UNAVAILABLE');
   // Explicitly supported installed official versions, not arbitrary discovered
   // executables or a second app-server. open() also checks the required tools.
-  for(const version of ['0.1.6','0.1.5']){
+  for(const version of ['26.1021.31345','0.1.6','0.1.5']){
     const root=join(env.CODEX_HOME || join(homedir(),'.codex'),'plugins','cache','openai-bundled','codex-app-tools',version);
     let manifest;
     try{manifest=JSON.parse(await readFile(join(root,'.codex-plugin','plugin.json'),'utf8'));}catch(error){if(error.code==='ENOENT')continue;throw new Error('DESKTOP_PACKAGE_UNVERIFIED');}
     if(manifest.name!=='codex-app-tools'||manifest.version!==version||manifest.author?.name!=='OpenAI')throw new Error('DESKTOP_PACKAGE_UNVERIFIED');
     const directory=await realpath(root),script=await realpath(join(root,'server.mjs')),inside=relative(directory,script);
     if(inside.startsWith('..')||isAbsolute(inside))throw new Error('DESKTOP_PACKAGE_UNVERIFIED');
-    return {command:process.execPath,args:[script],cwd:directory,env:{CODEX_APP_TOOLS_PIPE_PATH:env.CODEX_APP_TOOLS_PIPE_PATH},callerThreadId:env.CODEX_THREAD_ID};
+    const childEnv={CODEX_APP_TOOLS_PIPE_PATH:env.CODEX_APP_TOOLS_PIPE_PATH};
+    if(version==='26.1021.31345'){
+      for(const name of ['CODEX_MCP_NODE_PATH','CODEX_BROWSER_USE_NODE_PATH','CODEX_ELECTRON_RESOURCES_PATH','CODEX_CLI_PATH','XDG_CACHE_HOME','HOME','USERPROFILE','LOCALAPPDATA','PATH'])if(env[name])childEnv[name]=env[name];
+      childEnv.CODEX_APP_TOOLS_DEFERRED='0';
+    }
+    return {command:process.execPath,args:[script],cwd:directory,env:childEnv,callerThreadId:env.CODEX_THREAD_ID};
   }
   throw new Error('DESKTOP_PACKAGE_UNVERIFIED');
 }

@@ -55,7 +55,7 @@ export async function confirmPanelAction(server,input,snapshot,{signal}={}) {
   if (answer.status !== 'confirmed') throw new Error(confirmationError(answer.status));
 }
 export function createPanelServer(service = createPanelService()) {
-  const server = new McpServer({name:'codex-bridge-panel',version:'0.4.3'});
+  const server = new McpServer({name:'codex-bridge-panel',version:'0.4.4'});
   const scoped=callback=>(input,extra)=>service.withContext?service.withContext(extra,()=>callback(input,extra)):callback(input,extra);
   const pendingActions = new Map();
   const result = (snapshot, error) => ({
@@ -133,7 +133,7 @@ export function createPanelServer(service = createPanelService()) {
     title:'核对 Codex Bridge 接入能力',description:'Read whether the desktop adapter, relay configuration and native human-confirmation capability are available. Returns no credentials or session bodies.',inputSchema:{},annotations:{readOnlyHint:true,openWorldHint:false},
   },scoped(async()=>{
     const snapshot=await service.snapshot();
-    return {content:[{type:'text',text:JSON.stringify({...service.runtimeStatus(),version:'0.4.3',serviceAvailable:snapshot.available,connectionState:snapshot.connection?.state||(snapshot.invitation?'waiting':'idle'),deliveryLimit:snapshot.deliveryLimit??null,humanConfirmationAvailable:Boolean(server.server.getClientCapabilities()?.elicitation?.form)})}]};
+    return {content:[{type:'text',text:JSON.stringify({...service.runtimeStatus(),version:'0.4.4',serviceAvailable:snapshot.available,connectionState:snapshot.connection?.state||(snapshot.invitation?'waiting':'idle'),deliveryLimit:snapshot.deliveryLimit??null,humanConfirmationAvailable:Boolean(server.server.getClientCapabilities()?.elicitation?.form)})}]};
   }));
   return server;
 }
