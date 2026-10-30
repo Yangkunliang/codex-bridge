@@ -6,6 +6,8 @@
 
 源码保存在 [GitHub 私有仓库](https://github.com/Yangkunliang/codex-bridge)。在有仓库访问权限的 GitHub 账号登录后，前往 [0.4.3 Windows 测试版](https://github.com/Yangkunliang/codex-bridge/releases/tag/v0.4.3)，下载 `codex-bridge-0.4.3-windows.zip` 及其 `.sha256` 校验文件。安装包包含运行依赖，使用步骤见 [安装与分发](docs/distribution.md)。
 
+Mac 使用 `main` 分支的 [macOS 源码安装指引](docs/macos-installation.md)，通过 Node 安装器构建、核验和安装，无需 PowerShell；暂无协作配置时可以先安装插件。现有 Windows ZIP 不包含该新入口，Mac 客户端的面板、本人确认与会话收发仍待 Mac 现场验证。
+
 跨电脑使用还需要双方能访问的可信 HTTPS 协作服务，以及各自独立的本人配置；这些凭据和本机运行数据不放入仓库或发行包。当前发布标记为测试版，真实双机验收仍待完成。
 
 ## 当前本机版本 0.4.3（2026-10-23）

@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { join, resolve } from 'node:path';
+import { join, resolve, basename } from 'node:path';
 import { homedir } from 'node:os';
 
 const root=new URL('../',import.meta.url),outputIndex=process.argv.indexOf('--output');
@@ -20,7 +20,7 @@ await cp(new URL('.agents/skills/codex-bridge/',root),new URL('skills/codex-brid
 if(process.argv.includes('--reuse-dependencies')){
   // Reuse only byte-identical files. No lock/version assumption substitutes for
   // checking the actual source and prepared dependency trees.
-  const sourceFiles=await inventory(new URL('node_modules/',root));
+  const sourceFiles=await inventory(new URL('node_modules/',root),true);
   const targetFiles=await inventory(new URL('node_modules/',target)).catch(()=>[]);
   const sourceMap=new Map(sourceFiles),targetMap=new Map(targetFiles);
   if(targetFiles.some(([name])=>!sourceMap.has(name)))throw new Error('PREPARED_DEPENDENCIES_HAVE_EXTRA_FILES');
@@ -32,7 +32,7 @@ if(process.argv.includes('--reuse-dependencies')){
   const verified=await inventory(new URL('node_modules/',target));
   if(JSON.stringify(sourceFiles)!==JSON.stringify(verified))throw new Error('PREPARED_DEPENDENCIES_MISMATCH');
   console.log('Verified and reused '+verified.length+' dependency files.');
-}else await cp(new URL('node_modules/',root),new URL('node_modules/',target),{recursive:true});
+}else await cp(new URL('node_modules/',root),new URL('node_modules/',target),{recursive:true,filter:source=>basename(source)!=='.bin'});
 await cp(new URL('package-lock.json',root),new URL('dependency-lock.json',target));
 const manifest=JSON.parse(await readFile(new URL('.codex-plugin/plugin.json',target),'utf8'));
 const installedRoot=join(process.env.CODEX_HOME||join(homedir(),'.codex'),'plugins','cache','codex-bridge-local-panel',manifest.name,manifest.version);
@@ -42,21 +42,27 @@ if(configIndex!==-1){if(!process.argv[configIndex+1])throw new Error('ACCEPTANCE
 await writeFile(new URL('.mcp.json',target),JSON.stringify({mcpServers:{'codex-bridge':{command:'node',args:['src/run-panel.mjs'],cwd:'.',...(configPath?{env:{CODEX_BRIDGE_CONFIG_PATH:configPath}}:{}),env_vars:['CODEX_APP_TOOLS_PIPE_PATH','CODEX_THREAD_ID','CODEX_HOME',...(!configPath?['CODEX_BRIDGE_CONFIG_PATH']:[])]}}},null,2));
 await mkdir(new URL('.agents/plugins/',output),{recursive:true});
 await writeFile(new URL('.agents/plugins/marketplace.json',output),JSON.stringify({name:'codex-bridge-local-panel',plugins:[{name:manifest.name,source:{source:'local',path:'./plugins/codex-bridge'},policy:{installation:'AVAILABLE',authentication:'ON_INSTALL'},category:'Productivity'}]},null,2));
-async function paths(directory,prefix=''){
+async function paths(directory,prefix='',skipBin=false){
   const files=[];
   for(const entry of (await readdir(directory,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name,'en'))){
+    // npm creates platform-specific .bin symlinks on macOS. Runtime modules
+    // are loaded by Node directly; their command-line wrappers are not needed.
+    if(skipBin&&entry.name==='.bin')continue;
     const path=prefix+entry.name,location=new URL(entry.name+(entry.isDirectory()?'/':''),directory);
-    if(entry.isDirectory())files.push(...await paths(location,path+'/'));
+    if(entry.isDirectory())files.push(...await paths(location,path+'/',skipBin));
     else if(entry.isFile())files.push([path,location]);
     else throw new Error('Unsupported package entry');
   }return files;
 }
-async function inventory(directory){
-  const files=await paths(directory),result=[];
+async function inventory(directory,skipBin=false){
+  const files=await paths(directory,'',skipBin),result=[];
   // Bound open files while allowing independent reads to progress together.
   for(let i=0;i<files.length;i+=16)result.push(...await Promise.all(files.slice(i,i+16).map(async([name,path])=>[name,createHash('sha256').update(await readFile(path)).digest('hex')])));
   return result;
 }
 const files=await inventory(target),bundleSha256=createHash('sha256').update(JSON.stringify(files)).digest('hex');
 await writeFile(new URL('bundle-integrity.json',output),JSON.stringify({version:manifest.version,...(configPath?{installedRoot}:{}),bundleSha256,files},null,2));
+await cp(new URL('scripts/install-panel.mjs',root),new URL('install-panel.mjs',output));
+await cp(new URL('docs/distribution.md',root),new URL('README.md',output));
+await cp(new URL('docs/macos-installation.md',root),new URL('macos-installation.md',output));
 console.log(`Panel prepared only, NOT installed. ${files.length} files; SHA-256 ${bundleSha256}`);

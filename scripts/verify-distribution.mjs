@@ -6,7 +6,8 @@ import {resolve,join} from 'node:path';
 import {createHash,randomBytes} from 'node:crypto';
 
 const [source,cliPath,...extra]=process.argv.slice(2);
-if(!source||!cliPath||extra.length)throw Error('Usage: node scripts/verify-distribution.mjs <unpacked marketplace> <installed Codex CLI JavaScript entry>');
+if(!source||!cliPath||extra.some(arg=>arg!=='--portable-installer')||extra.length>1)throw Error('Usage: node scripts/verify-distribution.mjs <unpacked marketplace> <installed Codex CLI JavaScript entry> [--portable-installer]');
+const portableInstaller=extra.includes('--portable-installer');
 const marketplace=resolve(source),cli=resolve(cliPath),payload=join(marketplace,'plugins/codex-bridge');
 const manifest=JSON.parse(await readFile(join(payload,'.codex-plugin/plugin.json'),'utf8'));
 const launch=JSON.parse(await readFile(join(payload,'.mcp.json'),'utf8')).mcpServers?.['codex-bridge'];
@@ -18,22 +19,27 @@ await mkdir('.cache',{recursive:true});const home=await mkdtemp(resolve('.cache/
 const env={...process.env,CODEX_HOME:home,CODEX_APP_TOOLS_PIPE_PATH:'',CODEX_THREAD_ID:'',CODEX_BRIDGE_CONFIG_PATH:''};
 const exec=promisify(execFile);
 let installerChecks=null;
-if(process.platform==='win32'){
+if(process.platform==='win32'||portableInstaller){
   const ownerPath=join(home,'synthetic owner.json'),destination=join(home,'codex-bridge/owner.json');
   const config={relayUrl:'http://127.0.0.1:1',ownerToken:randomBytes(32).toString('base64url'),maxDeliveries:0,requestTimeoutMs:1000};
   await writeFile(ownerPath,JSON.stringify(config),{mode:0o600});
-  const installArgs=['-NoProfile','-File',join(marketplace,'install-panel.ps1'),'-OwnerConfigPath',ownerPath];
-  const install=extra=>exec('powershell.exe',[...installArgs,...extra],{env,cwd:marketplace,windowsHide:true,timeout:120000});
+  const installArgs=portableInstaller?[join(marketplace,'install-panel.mjs'),'--bundle',marketplace,'--cli-entry',cli,'--owner-config',ownerPath]:['-NoProfile','-File',join(marketplace,'install-panel.ps1'),'-OwnerConfigPath',ownerPath];
+  const install=extra=>exec(portableInstaller?process.execPath:'powershell.exe',[...installArgs,...extra],{env,cwd:marketplace,windowsHide:true,timeout:120000});
+  if(portableInstaller){
+    await exec(process.execPath,[join(marketplace,'install-panel.mjs'),'--bundle',marketplace,'--cli-entry',cli,'--install-only'],{env,cwd:marketplace,windowsHide:true,timeout:120000});
+    let imported=false;try{await readFile(destination);imported=true;}catch(error){if(error.code!=='ENOENT')throw error;}
+    if(imported)throw Error('INSTALL_ONLY_CREATED_OWNER_CONFIG');
+  }
   await install([]);
   const original=await readFile(destination,'utf8');
   if(JSON.stringify(JSON.parse(original))!==JSON.stringify(config))throw Error('INSTALLER_CONFIG_IMPORT_FAILED');
   let refused=false;try{await install([]);}catch{refused=true;}
   if(!refused||await readFile(destination,'utf8')!==original)throw Error('INSTALLER_OVERWROTE_WITHOUT_EXPLICIT_REPLACE');
   const replacement={...config,ownerToken:randomBytes(32).toString('base64url')};await writeFile(ownerPath,JSON.stringify(replacement),{mode:0o600});
-  await install(['-ReplaceOwnerConfig']);
+  await install([portableInstaller?'--replace-owner-config':'-ReplaceOwnerConfig']);
   const backups=(await readdir(join(home,'codex-bridge'))).filter(name=>name.startsWith('owner.json.backup-'));
   if(backups.length!==1||await readFile(join(home,'codex-bridge',backups[0]),'utf8')!==original||JSON.stringify(JSON.parse(await readFile(destination,'utf8')))!==JSON.stringify(replacement))throw Error('INSTALLER_REPLACEMENT_BACKUP_FAILED');
-  installerChecks={freshInstall:true,implicitOverwriteRefused:true,explicitReplacementBackedUp:true};
+  installerChecks={freshInstall:true,implicitOverwriteRefused:true,explicitReplacementBackedUp:true,...(portableInstaller?{installOnlyPreservesMissingConfiguration:true}: {})};
 }
 await exec(process.execPath,[cli,'plugin','marketplace','add',marketplace,'--json'],{env,cwd:marketplace,windowsHide:true});
 const installed=JSON.parse((await exec(process.execPath,[cli,'plugin','add','codex-bridge@codex-bridge-local-panel','--json'],{env,cwd:marketplace,windowsHide:true})).stdout);
@@ -68,6 +74,6 @@ try{
   if(hash(text||'')!==hash(expected))throw Error('PORTABLE_RESOURCE_MISMATCH');
   const summary=plugin.plugin?.summary;
   if(installed.version!==manifest.version||summary?.localVersion!==manifest.version||!summary?.installed||!summary?.enabled||server.serverInfo?.version!==manifest.version)throw Error('PLUGIN_VERSION_OR_STATE_MISMATCH');
-  const report={at:new Date().toISOString(),version:manifest.version,isolatedCodexHome:true,portableRelativePathsResolvedByOfficialCLI:true,installed:true,enabled:true,installerChecks,tools:Object.keys(server.tools).length,entrypoints,resourceMatches:true,desktopUIObserved:false,realChatAccess:false,modelTurns:0};
-  await mkdir('.cache/evidence',{recursive:true});await writeFile('.cache/evidence/distribution-'+manifest.version+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
+  const report={at:new Date().toISOString(),version:manifest.version,platform:process.platform,installer:portableInstaller?'node':'powershell',isolatedCodexHome:true,portableRelativePathsResolvedByOfficialCLI:true,installed:true,enabled:true,installerChecks,tools:Object.keys(server.tools).length,entrypoints,resourceMatches:true,desktopUIObserved:false,realChatAccess:false,modelTurns:0};
+  await mkdir('.cache/evidence',{recursive:true});await writeFile('.cache/evidence/distribution-'+manifest.version+(portableInstaller?'-portable':'')+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
 }finally{fail(Error('Diagnostic closed'));lines.close();proc.stdin.end();proc.kill();}

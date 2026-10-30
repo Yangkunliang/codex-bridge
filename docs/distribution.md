@@ -1,6 +1,6 @@
 # Codex Bridge 安装与使用
 
-这是 Windows 桌面版插件。需要 Codex 桌面客户端、可在 PATH 中找到的 Node.js 22.13 或以上版本（推荐 24），以及 Codex CLI。插件包已包含 JavaScript 依赖，无需在目标电脑重新构建或运行 npm install。
+当前发行 ZIP 面向 Windows 桌面版；macOS 提供 [源码构建及 Node 安装入口](macos-installation.md)，Mac 客户端现场兼容尚待核对。两种安装方式都需要 Codex 桌面客户端、可在 PATH 中找到的 Node.js 22.13 或以上版本（推荐 24），以及 Codex CLI。Windows ZIP 已包含 JavaScript 依赖，无需在目标电脑重新构建或运行 npm install。
 
 ## 安装
 
@@ -15,6 +15,8 @@
 安装器先核对所有包文件，随后导入本人配置，并通过公开 Codex CLI 安装插件。已有配置不会被默认覆盖；需要明确更换时添加 `-ReplaceOwnerConfig`，原文件会保留为私有备份。只校验安装包时使用 `-VerifyOnly`，不会安装、写入用户配置或访问聊天。
 
 安装不授予任何会话权限，不启动模型，不自动重启 Codex。请在其他任务结束后重新打开客户端。安装目录可以包含空格和中文；保留整个目录以便来源注册继续有效。若 PATH 中尚无 Node.js 或 Codex CLI，安装器会明确停止。
+
+`main` 新增的通用构建还包含 `install-panel.mjs`。可用 `node install-panel.mjs --verify-only` 只校验，或 `node install-panel.mjs --install-only` 先安装而不导入本人配置；有配置时使用 `--owner-config <本人文件>`。不要将两种安装模式同时使用。既有 v0.4.3 Windows ZIP 不会被静默更换，其原 PowerShell 安装流程保持有效。
 
 ## 打开与协作
 
