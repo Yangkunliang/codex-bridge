@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Bridge"
+  short_description: "在双方授权会话间整理问题与证据，核对跨项目事实并推进跨电脑协作"
+  default_prompt: "使用 $codex-bridge，核对双方有效授权列表，围绕当前来源、明确目标与共同问题整理交接，并核对本端现场。"

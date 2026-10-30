@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "codex-bridge": {
+      "command": "node",
+      "args": ["src/run-panel.mjs"],
+      "cwd": ".",
+      "env_vars": ["CODEX_APP_TOOLS_PIPE_PATH", "CODEX_THREAD_ID", "CODEX_HOME", "CODEX_BRIDGE_CONFIG_PATH"]
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "at": "2026-10-20T10:48:07.368Z",
+  "kind": "design only; not client integration evidence",
+  "checks": [
+    {
+      "screen": "01-invite",
+      "width": 1360,
+      "height": 910,
+      "overflow": [],
+      "mainContentBottom": 577,
+      "footerTop": 784,
+      "backgroundLoaded": true,
+      "png": {
+        "width": 2040,
+        "height": 1365,
+        "format": "png"
+      }
+    },
+    {
+      "screen": "02-join",
+      "width": 1360,
+      "height": 910,
+      "overflow": [],
+      "mainContentBottom": 577,
+      "footerTop": 784,
+      "backgroundLoaded": true,
+      "png": {
+        "width": 2040,
+        "height": 1365,
+        "format": "png"
+      }
+    },
+    {
+      "screen": "03-connected",
+      "width": 1360,
+      "height": 910,
+      "overflow": [],
+      "mainContentBottom": 668,
+      "footerTop": 784,
+      "backgroundLoaded": true,
+      "png": {
+        "width": 2040,
+        "height": 1365,
+        "format": "png"
+      }
+    },
+    {
+      "screen": "04-session-picker",
+      "width": 1360,
+      "height": 910,
+      "overflow": [],
+      "mainContentBottom": 577,
+      "footerTop": 784,
+      "backgroundLoaded": true,
+      "png": {
+        "width": 2040,
+        "height": 1365,
+        "format": "png"
+      }
+    }
+  ],
+  "productFileHashes": {
+    "src/panel-mcp.mjs": "51027d6f76693f5ace6842b4898cc3351cde2252967a2e203624f2c9bcf52cf2",
+    "plugins/collaboration-panel/panel.html": "ac290d4a298c4cff4d191ee0b18831ba8872b99e48c090a7a4df6bf989b56b55",
+    "package.json": "9172c75638159856d9c1c73259bcddd3d55c9e25d796e32003bcabbdc892dfba",
+    "plugins/collaboration-panel/.codex-plugin/plugin.json": "8f3b90ca375393d95367c16d07ec8fd89260ef71226393fe5427d207e53145ec"
+  },
+  "productFilesUnchanged": true,
+  "modeSelection": "invite and join are mutually exclusive",
+  "background": "original SVG decoration exported to PNG",
+  "approval": "pending",
+  "productFilesMatchV1Baseline": true,
+  "contrast": {
+    "primaryLabel": 7.82,
+    "bodyText": 14.77,
+    "helperText": 7.68
+  }
+}

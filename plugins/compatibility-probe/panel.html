@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex Bridge 协作面板</title>
+<style>
+:root{color-scheme:light dark;font:14px/1.6 system-ui,sans-serif;color:light-dark(#243047,#e4e9f2);background:light-dark(#fff,#171b23)}
+*{box-sizing:border-box}body{margin:0;padding:16px}h1{font-size:18px;margin:0}p{margin:8px 0}.muted{color:light-dark(#626c7c,#aeb8c8)}header{display:flex;align-items:center;justify-content:space-between;gap:12px}.badge{font-size:12px;white-space:nowrap}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{padding:9px 12px;border:1px solid light-dark(#cdd5e1,#4a5568);border-radius:8px;background:light-dark(#f3f5f9,#252d3b);color:inherit;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:light-dark(#243047,#dce5f4);color:light-dark(#fff,#182236)}label{display:block;padding:10px;border:1px solid light-dark(#dfe5ee,#465066);margin:8px 0;border-radius:8px}fieldset{min-width:0;padding:8px 12px;border:1px solid light-dark(#dfe5ee,#465066);border-radius:8px}pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #779bc8;outline-offset:3px}[hidden]{display:none!important}
+</style>
+<header><h1>Codex Bridge</h1><span id="mode" class="badge muted">连接界面中</span></header>
+<p class="muted">协作面板兼容性验证 · 仅虚构会话</p>
+<div class="actions" aria-label="显示位置"><button type="button" id="pin" disabled>固定悬浮</button><button type="button" id="expand" disabled>展开面板</button></div>
+<p role="status" id="placement">等待客户端提供显示位置。</p>
+<section id="workspace" hidden aria-label="协作面板测试">
+<form><fieldset><legend>选择测试会话</legend>
+<label><input type="checkbox" value="fixture-review"> 测试会话 · 问题核对</label>
+<label><input type="checkbox" value="fixture-evidence"> 测试会话 · 证据整理</label>
+</fieldset><p><button class="primary" id="verify" disabled>验证选择回传</button></p></form>
+</section>
+<p role="status" id="status">等待宿主初始化。</p>
+<details><summary>兼容性诊断</summary><pre id="context"></pre></details>
+<script>
+(() => {
+  const supported = ['inline', 'pip', 'fullscreen'];
+  const pending = new Map();
+  let nextId = 0, ready = false, selecting = false, switching = false, modeRevision = 0;
+  let context = {}, hostInfo = null, hostCapabilityKeys = [];
+  const find = selector => document.querySelector(selector);
+  const status = find('#status'), placement = find('#placement'), button = find('#verify');
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = ++nextId; pending.set(id, {resolve, reject});
+    parent.postMessage({jsonrpc:'2.0',id,method,params}, '*');
+  });
+  const available = () => Array.isArray(context.availableDisplayModes) ? context.availableDisplayModes.filter(mode => supported.includes(mode)) : [];
+  const update = () => {
+    const mode = context.displayMode;
+    find('#mode').textContent = ({inline:'聊天内入口',pip:'固定悬浮',fullscreen:'展开面板'})[mode] || '位置待确认';
+    find('#workspace').hidden = !['pip','fullscreen'].includes(mode);
+    find('#pin').disabled = !ready || switching || !available().includes('pip') || mode === 'pip';
+    find('#expand').disabled = !ready || switching || !available().includes('fullscreen') || mode === 'fullscreen';
+    button.disabled = !ready || selecting || !find('input:checked');
+    // Only safe capability evidence; never echo opaque host context values.
+    find('#context').textContent = JSON.stringify({hostInfo,hostCapabilityKeys,hostContextKeys:Object.keys(context),availableDisplayModes:available(),displayMode:supported.includes(mode)?mode:null},null,2);
+  };
+  const describe = () => {
+    if(context.displayMode === 'pip') return '客户端已返回固定悬浮模式；请滚动聊天核对是否持续可见。';
+    if(context.displayMode === 'fullscreen') return '客户端已展开面板；具体位置由客户端决定，请核对是否位于右侧并持续可见。';
+    if(available().some(mode => mode !== 'inline')) return '请选择固定悬浮或展开面板，协作内容将在面板内显示。';
+    return '客户端未提供固定或展开模式；当前仅显示入口，固定面板尚未通过验证。';
+  };
+  async function changeMode(mode) {
+    if(!ready || switching || !available().includes(mode)) return;
+    switching = true; const revision = modeRevision; update();
+    placement.textContent = '正在请求客户端调整显示位置…';
+    try {
+      const result = await request('ui/request-display-mode', {mode});
+      // A newer host notification wins over a delayed request response.
+      if(revision === modeRevision && supported.includes(result?.mode)) context.displayMode = result.mode;
+      placement.textContent = describe();
+    } catch {
+      placement.textContent = '客户端未完成位置切换；固定面板尚未通过验证，可使用组件标题旁的原生展开入口核对。';
+    } finally { switching = false; update(); }
+  }
+  addEventListener('message', event => {
+    if(event.source !== parent || event.data?.jsonrpc !== '2.0') return;
+    const message = event.data;
+    if(message.method === 'ui/notifications/host-context-changed') {
+      const next = message.params || {};
+      if(Object.hasOwn(next,'displayMode')) modeRevision++;
+      context = {...context,...next}; update(); placement.textContent = describe();
+      return;
+    }
+    const entry = pending.get(message.id);
+    if(entry) { pending.delete(message.id); message.error ? entry.reject(new Error('宿主请求失败')) : entry.resolve(message.result); }
+  });
+  find('#pin').addEventListener('click', () => changeMode('pip'));
+  find('#expand').addEventListener('click', () => changeMode('fullscreen'));
+  find('form').addEventListener('change', update);
+  find('form').addEventListener('submit', async event => {
+    event.preventDefault(); if(selecting || button.disabled) return;
+    selecting = true; update();
+    try {
+      const result = await request('tools/call', {name:'bridge_probe_select',arguments:{sessions:[...document.querySelectorAll('input:checked')].map(x=>x.value)}});
+      if(result.isError || !Array.isArray(result.structuredContent?.selected)) throw new Error('工具拒绝选择');
+      status.textContent = `工具回传通过：${result.structuredContent.selected.length} 条虚构会话。`;
+    } catch { status.textContent = '选择回传失败，尚未验证通过。'; }
+    finally { selecting = false; update(); }
+  });
+  if(parent === window) { placement.textContent = '请从 Codex 打开；独立浏览器不能验证客户端固定位置。'; return; }
+  request('ui/initialize', {appInfo:{name:'codex-bridge-probe',version:'0.1.3'},appCapabilities:{availableDisplayModes:supported},protocolVersion:'2026-01-26'}).then(result => {
+    ready = true; context = result.hostContext || {};
+    hostInfo = result.hostInfo ? {name:result.hostInfo.name,version:result.hostInfo.version} : null;
+    hostCapabilityKeys = Object.keys(result.hostCapabilities || {});
+    parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/initialized',params:{}},'*');
+    status.textContent = '宿主初始化通过。'; update(); placement.textContent = describe();
+    // One request only, and only when the real host advertises PiP support.
+    if(!['pip','fullscreen'].includes(context.displayMode) && available().includes('pip')) void changeMode('pip');
+  }).catch(() => { status.textContent = '宿主初始化失败。'; });
+})();
+</script></html>

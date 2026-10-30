@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Codex Bridge · 多会话协作原型</title><style>:root{color-scheme:light dark}body{margin:0;padding:24px;max-width:1040px;margin-inline:auto;background:light-dark(#f5f6f8,#11151c)}@media(max-width:560px){body{padding:10px}}</style></head><body><div id="codex-bridge-prototype">
+  <style>
+    #codex-bridge-prototype {
+      --cc-paper: light-dark(#ffffff, #191d25);
+      --cc-bg: light-dark(#f5f6f8, #11151c);
+      --cc-text: light-dark(#20252e, #edf0f5);
+      --cc-subtle: light-dark(#606976, #a8b0bf);
+      --cc-line: light-dark(#e4e7ec, #343b47);
+      --cc-hover: light-dark(#f2f4f7, #242a35);
+      --cc-ink: light-dark(#242b38, #eef1f6);
+      --cc-inverse: light-dark(#ffffff, #171c24);
+      --cc-good: light-dark(#237d56, #77d4aa);
+      --cc-good-bg: light-dark(#edf8f2, #18342a);
+      --cc-error: light-dark(#b23a36, #ffa59f);
+      --cc-error-bg: light-dark(#fff1f0, #3a2225);
+      --cc-radius: 16px;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--cc-text);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    #codex-bridge-prototype * { box-sizing: border-box; }
+    #codex-bridge-prototype [hidden] { display: none !important; }
+    #codex-bridge-prototype button, #codex-bridge-prototype input, #codex-bridge-prototype select { font: inherit; }
+    #codex-bridge-prototype button { cursor: pointer; }
+    #codex-bridge-prototype button:disabled { cursor: default; opacity: .45; }
+    #codex-bridge-prototype button:focus-visible, #codex-bridge-prototype input:focus-visible, #codex-bridge-prototype select:focus-visible { outline: 3px solid light-dark(#83a9dd, #85a9df); outline-offset: 3px; }
+    #codex-bridge-prototype .cc-demo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 0 18px; }
+    #codex-bridge-prototype .cc-demo-label { color: var(--cc-subtle); font-size: 12px; }
+    #codex-bridge-prototype .cc-demo-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    #codex-bridge-prototype .cc-computers { display: flex; background: var(--cc-hover); padding: 4px; border-radius: 10px; }
+    #codex-bridge-prototype .cc-computers button { border: none; background: transparent; padding: 8px 14px; color: var(--cc-subtle); border-radius: 7px; min-height: 40px; }
+    #codex-bridge-prototype .cc-computers button[aria-pressed="true"] { background: var(--cc-paper); color: var(--cc-text); box-shadow: 0 1px 4px light-dark(#20252e12, #00000030); }
+    #codex-bridge-prototype .cc-simulate { border: 1px solid var(--cc-line); border-radius: 9px; color: var(--cc-text); background: var(--cc-paper); padding: 9px 13px; min-height: 40px; }
+    #codex-bridge-prototype .cc-window { background: var(--cc-bg); border: 1px solid var(--cc-line); border-radius: var(--cc-radius); overflow: hidden; }
+    #codex-bridge-prototype .cc-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 26px; border-bottom: 1px solid var(--cc-line); background: var(--cc-paper); }
+    #codex-bridge-prototype .cc-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+    #codex-bridge-prototype .cc-mark { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; background: var(--cc-ink); color: var(--cc-inverse); font-size: 20px; }
+    #codex-bridge-prototype .cc-status { display: flex; align-items: center; gap: 7px; color: var(--cc-subtle); font-size: 12px; white-space: nowrap; }
+    #codex-bridge-prototype .cc-status::before { content: ""; display: block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    #codex-bridge-prototype .cc-status[data-connected="true"] { color: var(--cc-good); }
+    #codex-bridge-prototype .cc-main { min-height: 455px; padding: 44px 28px 36px; }
+    #codex-bridge-prototype .cc-home { max-width: 650px; margin: 8px auto 0; }
+    #codex-bridge-prototype h1 { margin: 0; font-size: 29px; font-weight: 600; letter-spacing: -.7px; line-height: 1.3; }
+    #codex-bridge-prototype .cc-title-sub { margin: 10px 0 0; color: var(--cc-subtle); font-size: 14px; }
+    #codex-bridge-prototype .cc-home-intro { text-align: center; }
+    #codex-bridge-prototype .cc-entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 35px; }
+    #codex-bridge-prototype .cc-entry { position: relative; display: block; text-align: left; padding: 25px; border: 1px solid var(--cc-line); border-radius: 13px; background: var(--cc-paper); color: var(--cc-text); transition: background .15s, border-color .15s; }
+    #codex-bridge-prototype .cc-entry:hover { background: var(--cc-hover); border-color: var(--cc-subtle); }
+    #codex-bridge-prototype .cc-entry-name { display: block; font-size: 19px; font-weight: 600; margin: 18px 0 7px; }
+    #codex-bridge-prototype .cc-entry-desc { display: block; font-size: 13px; color: var(--cc-subtle); }
+    #codex-bridge-prototype .cc-entry-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--cc-line); border-radius: 10px; font-size: 24px; }
+    #codex-bridge-prototype .cc-entry-arrow { position: absolute; right: 25px; top: 29px; font-size: 21px; color: var(--cc-subtle); }
+    #codex-bridge-prototype .cc-home-hint { margin: 23px 0 0; text-align: center; color: var(--cc-subtle); font-size: 12px; }
+    #codex-bridge-prototype .cc-content { max-width: 410px; margin: 0 auto; }
+    #codex-bridge-prototype .cc-back { border: none; padding: 0 0 15px; color: var(--cc-subtle); background: transparent; min-height: 40px; text-align: left; }
+    #codex-bridge-prototype .cc-content h1 { font-size: 25px; }
+    #codex-bridge-prototype .cc-form { margin-top: 27px; }
+    #codex-bridge-prototype .cc-field { display: block; margin-bottom: 20px; }
+    #codex-bridge-prototype .cc-label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 13px; }
+    #codex-bridge-prototype .cc-input, #codex-bridge-prototype .cc-select { display: block; width: 100%; min-width: 0; height: 48px; border: 1px solid var(--cc-line); border-radius: 9px; background: var(--cc-paper); color: var(--cc-text); padding: 0 13px; }
+    #codex-bridge-prototype .cc-input::placeholder { color: var(--cc-subtle); }
+    #codex-bridge-prototype .cc-field-note { margin-top: 7px; color: var(--cc-subtle); font-size: 12px; }
+    #codex-bridge-prototype .cc-actions { display: flex; gap: 10px; margin-top: 22px; }
+    #codex-bridge-prototype .cc-button { border: 1px solid var(--cc-line); border-radius: 9px; min-height: 46px; padding: 10px 17px; color: var(--cc-text); background: var(--cc-paper); font-weight: 500; }
+    #codex-bridge-prototype .cc-button:hover:not(:disabled) { background: var(--cc-hover); }
+    #codex-bridge-prototype .cc-primary { width: 100%; background: var(--cc-ink); color: var(--cc-inverse); border-color: var(--cc-ink); }
+    #codex-bridge-prototype .cc-primary:hover:not(:disabled) { background: var(--cc-ink); opacity: .9; }
+    #codex-bridge-prototype .cc-secondary { width: 100%; }
+    #codex-bridge-prototype .cc-code-panel { margin-top: 25px; padding: 23px; background: var(--cc-paper); border: 1px solid var(--cc-line); border-radius: 12px; text-align: center; }
+    #codex-bridge-prototype .cc-code-label { font-size: 12px; color: var(--cc-subtle); }
+    #codex-bridge-prototype .cc-code { margin: 9px 0 18px; font-family: ui-monospace, "Cascadia Code", monospace; font-size: 34px; line-height: 1.3; letter-spacing: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    #codex-bridge-prototype .cc-session-small { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--cc-line); margin-top: 18px; padding-top: 16px; font-size: 12px; color: var(--cc-subtle); text-align: left; }
+    #codex-bridge-prototype .cc-session-small strong { color: var(--cc-text); font-weight: 500; }
+    #codex-bridge-prototype .cc-wait { color: var(--cc-subtle); font-size: 13px; text-align: center; margin: 19px 0 5px; }
+    #codex-bridge-prototype .cc-text-action { display: block; margin: 0 auto; min-height: 40px; border: none; background: transparent; color: var(--cc-subtle); font-size: 12px; padding: 8px 12px; }
+    #codex-bridge-prototype .cc-message { margin-top: 17px; padding: 11px 14px; border-radius: 9px; background: var(--cc-hover); color: var(--cc-subtle); font-size: 13px; overflow-wrap: anywhere; }
+    #codex-bridge-prototype .cc-message[data-error="true"] { background: var(--cc-error-bg); color: var(--cc-error); }
+    #codex-bridge-prototype .cc-connected { max-width: 660px; margin: 0 auto; text-align: center; }
+    #codex-bridge-prototype .cc-connected-tag { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 20px; color: var(--cc-good); background: var(--cc-good-bg); font-size: 12px; margin-bottom: 14px; }
+    #codex-bridge-prototype .cc-pair { display: grid; grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 30px; }
+    #codex-bridge-prototype .cc-session { padding: 20px 18px; text-align: left; border: 1px solid var(--cc-line); border-radius: 12px; background: var(--cc-paper); min-width: 0; }
+    #codex-bridge-prototype .cc-session-label { color: var(--cc-subtle); font-size: 12px; }
+    #codex-bridge-prototype .cc-session-title { margin-top: 8px; font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+    #codex-bridge-prototype .cc-direction { color: var(--cc-subtle); font-size: 22px; }
+    #codex-bridge-prototype .cc-activity { margin-top: 21px; padding: 16px 0; border-top: 1px solid var(--cc-line); text-align: left; font-size: 13px; }
+    #codex-bridge-prototype .cc-activity-empty { color: var(--cc-subtle); text-align: center; }
+    #codex-bridge-prototype .cc-activity-line { display: grid; grid-template-columns: 85px 1fr; gap: 12px; padding: 9px 0; }
+    #codex-bridge-prototype .cc-activity-line strong { font-weight: 500; }
+    #codex-bridge-prototype .cc-disconnect { margin-top: 17px; }
+    #codex-bridge-prototype .cc-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 7px; padding: 14px 26px; border-top: 1px solid var(--cc-line); color: var(--cc-subtle); font-size: 11px; background: var(--cc-paper); }
+    @media (max-width: 560px) {
+      #codex-bridge-prototype .cc-main { padding: 29px 20px 30px; min-height: 445px; }
+      #codex-bridge-prototype .cc-bar { padding: 17px 20px; }
+      #codex-bridge-prototype .cc-entry-grid { gap: 12px; }
+      #codex-bridge-prototype .cc-entry { padding: 20px 17px; }
+      #codex-bridge-prototype .cc-entry-name { font-size: 17px; }
+      #codex-bridge-prototype .cc-entry-arrow { right: 17px; }
+      #codex-bridge-prototype h1 { font-size: 25px; }
+      #codex-bridge-prototype .cc-footer { padding: 13px 20px; }
+      #codex-bridge-prototype .cc-pair { grid-template-columns: 1fr; gap: 6px; }
+      #codex-bridge-prototype .cc-direction { transform: rotate(90deg); }
+      #codex-bridge-prototype .cc-session { padding: 16px; }
+    }
+    @media (max-width: 370px) {
+      #codex-bridge-prototype .cc-entry-grid { grid-template-columns: 1fr; margin-top: 25px; }
+      #codex-bridge-prototype .cc-entry { padding: 17px; }
+      #codex-bridge-prototype .cc-entry-name { margin-top: 11px; }
+      #codex-bridge-prototype .cc-brand { font-size: 14px; }
+      #codex-bridge-prototype .cc-code { font-size: 29px; letter-spacing: 2px; }
+      #codex-bridge-prototype .cc-activity-line { grid-template-columns: 1fr; gap: 3px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #codex-bridge-prototype * { transition: none !important; }
+    }
+    #codex-bridge-prototype .cc-sessions{border:0;padding:0;margin:20px 0}
+    #codex-bridge-prototype legend{font-weight:600;margin-bottom:8px}
+    #codex-bridge-prototype .cc-choice{display:flex;align-items:center;gap:12px;padding:13px 12px;margin:7px 0;border:1px solid var(--cc-line);border-radius:9px;background:var(--cc-paper);cursor:pointer}
+    #codex-bridge-prototype .cc-choice input{width:18px;height:18px;accent-color:var(--cc-ink);flex:none}
+    #codex-bridge-prototype input:focus-visible,#codex-bridge-prototype summary:focus-visible{outline:3px solid #83a9dd;outline-offset:3px}
+    #codex-bridge-prototype .cc-grants{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:26px;text-align:left}
+    #codex-bridge-prototype h2{font-size:14px;margin:0 0 12px;font-weight:600}
+    #codex-bridge-prototype h2 span{color:var(--cc-subtle);margin-left:6px}
+    #codex-bridge-prototype ul{list-style:none;padding:0;margin:0}
+    #codex-bridge-prototype li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border-bottom:1px solid var(--cc-line);overflow-wrap:anywhere}
+    #codex-bridge-prototype li .cc-button{min-height:36px;padding:4px 9px;flex:none;font-size:12px}
+    #codex-bridge-prototype details{margin-top:15px}#codex-bridge-prototype summary{cursor:pointer;min-height:40px}
+    #codex-bridge-prototype .cc-route{margin-top:22px;padding:20px;text-align:left;background:var(--cc-paper);border:1px solid var(--cc-line);border-radius:12px}
+    #codex-bridge-prototype .cc-route-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+    #codex-bridge-prototype .cc-code{font-size:20px;letter-spacing:1px;overflow-wrap:anywhere}
+    #codex-bridge-prototype .cc-activity{overflow-wrap:anywhere}
+    @media(max-width:560px){#codex-bridge-prototype .cc-grants,#codex-bridge-prototype .cc-route-fields{grid-template-columns:1fr}#codex-bridge-prototype .cc-main{padding:24px 16px}#codex-bridge-prototype .cc-content{max-width:100%}}
+  </style>
+  <div class="cc-demo">
+    <span class="cc-demo-label">交互演示 · 模拟两台电脑</span>
+    <div class="cc-demo-tools">
+      <div class="cc-computers" aria-label="切换模拟电脑">
+        <button type="button" data-computer="a" aria-pressed="true">电脑 A</button>
+        <button type="button" data-computer="b" aria-pressed="false">电脑 B</button>
+      </div>
+      <button type="button" class="cc-simulate" data-demo-paste>填入演示码</button>
+      <button type="button" class="cc-simulate" data-demo-exchange>模拟发送当前问题</button>
+      <button type="button" class="cc-simulate" data-demo-receive>模拟接收一次</button>
+      <button type="button" class="cc-simulate" data-demo-retry>重试上次会话参与</button>
+    </div>
+  </div>
+  <section class="cc-window" aria-label="Codex 协作窗口">
+    <header class="cc-bar">
+      <div class="cc-brand"><span class="cc-mark" aria-hidden="true">↔</span>Codex 协作</div>
+      <span class="cc-status" data-status>未连接</span>
+    </header>
+    <main class="cc-main" data-screen></main>
+    <footer class="cc-footer"><span>只连接选定会话，随时可以断开。</span><span>原型演示，未接入真实 Codex</span></footer>
+  </section>
+  <script type="module">
+// Transport-independent authorization core. Only a trusted bootstrap may select
+// owners/catalogs. Network authentication, durability and human consent belong
+// to the enclosing service; never expose forOwner/checkpoint to a remote peer.
+const copy = value => structuredClone(value);
+const fail = code => { throw new Error(code); };
+const text = value => typeof value === 'string' && value.trim() ? value.trim() : fail('INVALID_INPUT');
+const normalizeCode = value => text(value).replaceAll('-', '').toUpperCase();
+
+class BridgeCore {
+  #catalogs; #invites = new Map(); #connections = new Map(); #endpoints = new Map();
+  constructor(catalogs) {
+    this.#catalogs = new Map(Object.entries(copy(catalogs)).map(([owner, items]) => [owner, new Map(items.map(item => [text(item.id), { id: item.id, title: text(item.title) }]))]));
+  }
+  forOwner(owner) {
+    if (!this.#catalogs.has(owner)) fail('UNKNOWN_OWNER');
+    if (!this.#endpoints.has(owner)) this.#endpoints.set(owner, Object.freeze({
+      catalog: () => copy([...this.#catalogs.get(owner).values()]),
+      invite: sessions => this.#invite(owner, sessions),
+      revokeInvite: code => this.#revokeInvite(owner, code),
+      invitation: code => this.#invitation(owner, code),
+      redeem: (code, sessions) => this.#redeem(owner, code, sessions),
+      status: id => this.#status(owner, id),
+      add: (id, sessions) => this.#add(owner, id, sessions),
+      remove: (id, session) => this.#remove(owner, id, session),
+      disconnect: id => this.#disconnect(owner, id),
+      send: (id, message) => this.#send(owner, id, message),
+      inbox: (id, session) => this.#inbox(owner, id, session),
+      deliver: (id, messageId, adapter) => this.#deliver(owner, id, messageId, adapter),
+      receipt: (id, messageId) => this.#receipt(owner, id, messageId),
+      originalReceipt: messageId => {
+        for(const c of this.#connections.values())if(c.grants.has(owner)&&c.messages.has(messageId))return this.#receipt(owner,c.id,messageId);
+        fail('NOT_YOUR_MESSAGE');
+      },
+      closeIssue: (id, issue) => this.#closeIssue(owner, id, issue),
+      claim: (id, messageId) => this.#claim(owner,id,messageId),
+      finish: (id, messageId, claimId, delivered) => this.#finish(owner,id,messageId,claimId,delivered),
+      acknowledge: (id,messageId,session) => this.#acknowledge(owner,id,messageId,session),
+    }));
+    return this.#endpoints.get(owner);
+  }
+  updateCatalog(owner,items) {
+    const catalog=this.#catalogs.get(owner);if(!catalog)fail('UNKNOWN_OWNER');
+    // Refresh titles and discovered sessions without implicitly revoking an
+    // existing grant when a recent-only native directory omits an older chat.
+    for(const item of items)catalog.set(text(item.id),{id:text(item.id),title:text(item.title)});
+  }
+  checkpoint() {
+    return copy({version:1,catalogs:[...this.#catalogs].map(([owner,items])=>[owner,[...items.values()]]),invites:[...this.#invites],
+      connections:[...this.#connections].map(([id,c])=>[id,{...c,grants:[...c.grants].map(([owner,g])=>[owner,[...g]]),closed:[...c.closed],
+        messages:[...c.messages].map(([key,{controller,...m}])=>[key,m])}])});
+  }
+  static restore(state) {
+    if(state?.version!==1 || !Array.isArray(state.catalogs) || !Array.isArray(state.invites) || !Array.isArray(state.connections))fail('INVALID_CHECKPOINT');
+    const core=new BridgeCore(Object.fromEntries(state.catalogs));
+    core.#invites=new Map(copy(state.invites));
+    core.#connections=new Map(copy(state.connections).map(([id,c])=>[id,{...c,grants:new Map(c.grants.map(([owner,g])=>[owner,new Map(g)])),closed:new Set(c.closed),
+      messages:new Map(c.messages.map(([key,m])=>[key,{...m,state:m.state==='delivering'?'unknown':m.state,controller:new AbortController()}]))}]));
+    // A partial or inconsistent local checkpoint must fail shut, not grant an
+    // unknown owner or recreate a queue with different authorization versions.
+    for(const [id,c] of core.#connections) {
+      if(id!==c.id || typeof c.active!=='boolean' || c.grants.size!==2 || [...c.grants.keys()].some(owner=>!core.#catalogs.has(owner)))fail('INVALID_CHECKPOINT');
+      for(const [owner,grants] of c.grants)for(const [session,version] of grants)if(!core.#catalogs.get(owner).has(session)||typeof version!=='string')fail('INVALID_CHECKPOINT');
+      for(const [key,m]of c.messages){
+        if(!c.grants.has(m.owner)||!c.grants.has(m.peer)||m.owner===m.peer||!m.sourceGrant||!m.targetGrant||!['queued','delivering','submitted','delivered','unknown','cancelled'].includes(m.state))fail('INVALID_CHECKPOINT');
+        if(core.#message(m.body).id!==key)fail('INVALID_CHECKPOINT');
+      }
+      core.#cancelInvalid(c);
+    }
+    for(const invite of core.#invites.values())if(!core.#catalogs.has(invite.owner)||!['pending','revoked','used'].includes(invite.state)||!Array.isArray(invite.sessions)||invite.sessions.some(id=>!core.#catalogs.get(invite.owner).has(id)))fail('INVALID_CHECKPOINT');
+    return core;
+  }
+  #selection(owner, sessions) {
+    if (!Array.isArray(sessions) || !sessions.length) fail('SELECT_SESSIONS');
+    const ids = [...new Set(sessions.map(text))];
+    if (ids.some(id => !this.#catalogs.get(owner).has(id))) fail('NOT_OWN_SESSION');
+    return ids;
+  }
+  #invite(owner, sessions) {
+    const ids = this.#selection(owner, sessions);
+    for (const invitation of this.#invites.values()) if (invitation.owner === owner && invitation.state === 'pending') invitation.state = 'revoked';
+    const code = crypto.randomUUID().replaceAll('-', '').toUpperCase();
+    this.#invites.set(code, { owner, sessions: ids, state: 'pending' });
+    return { code, sessions: ids, state: 'pending' };
+  }
+  #revokeInvite(owner, code) {
+    const invite = this.#invites.get(normalizeCode(code));
+    if (!invite || invite.owner !== owner) fail('NOT_YOUR_INVITE');
+    if (invite.state !== 'pending') fail('CODE_UNAVAILABLE');
+    invite.state = 'revoked'; return { state: 'revoked' };
+  }
+  #invitation(owner, code) {
+    const invite = this.#invites.get(normalizeCode(code));
+    if (!invite || invite.owner !== owner) fail('NOT_YOUR_INVITE');
+    return copy({ state: invite.state, sessions: invite.sessions, connectionId: invite.connectionId || null });
+  }
+  #redeem(owner, code, sessions) {
+    const invite = this.#invites.get(normalizeCode(code));
+    if (!invite) fail('INVALID_CODE');
+    if (invite.state !== 'pending') fail(invite.state === 'used' ? 'CODE_USED' : 'CODE_REVOKED');
+    if (invite.owner === owner) fail('OWN_CODE');
+    const ids = this.#selection(owner, sessions);
+    // No await between checking and consuming: redemption is atomic in this process.
+    invite.state = 'used';
+    const id = crypto.randomUUID();
+    invite.connectionId = id;
+    const grants = new Map([[invite.owner, new Map(invite.sessions.map(s => [s, crypto.randomUUID()]))], [owner, new Map(ids.map(s => [s, crypto.randomUUID()]))]]);
+    this.#connections.set(id, { id, active: true, grants, messages: new Map(), closed: new Set() });
+    return this.#status(owner, id);
+  }
+  #connection(owner, id, active = true) {
+    const connection = this.#connections.get(id);
+    if (!connection?.grants.has(owner)) fail('NOT_YOUR_CONNECTION');
+    if (active && !connection.active) fail('DISCONNECTED');
+    return connection;
+  }
+  #status(owner, id) {
+    const c = this.#connection(owner, id, false);
+    const describe = other => [...c.grants.get(other).keys()].map(s => this.#catalogs.get(other).get(s));
+    const peer = [...c.grants.keys()].find(other => other !== owner);
+    return copy({ id, state: c.active ? 'connected' : 'disconnected', mine: describe(owner), peer: describe(peer) });
+  }
+  #add(owner, id, sessions) {
+    const c = this.#connection(owner, id);
+    for (const session of this.#selection(owner, sessions)) if (!c.grants.get(owner).has(session)) c.grants.get(owner).set(session, crypto.randomUUID());
+    return this.#status(owner, id);
+  }
+  #remove(owner, id, session) {
+    const c = this.#connection(owner, id);
+    if (!c.grants.get(owner).delete(session)) fail('NOT_AUTHORIZED');
+    this.#cancelInvalid(c); return this.#status(owner, id);
+  }
+  #valid(c, m) {
+    return c.active && Boolean(m.sourceGrant&&m.targetGrant) && !c.closed.has(m.body.issue) && c.grants.get(m.owner).get(m.body.source) === m.sourceGrant && c.grants.get(m.peer).get(m.body.target) === m.targetGrant;
+  }
+  #cancelInvalid(c) {
+    for (const m of c.messages.values()) if (!this.#valid(c, m)) {
+      if (m.state === 'queued') m.state = 'cancelled';
+      if (m.state === 'delivering') { m.state = 'unknown'; m.controller.abort(); }
+      if (m.state === 'submitted') m.state='unknown';
+    }
+  }
+  #disconnect(owner, id) {
+    const c = this.#connection(owner, id, false); c.active = false; this.#cancelInvalid(c);
+    return this.#status(owner, id);
+  }
+  #message(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) fail('INVALID_INPUT');
+    if (Object.keys(input).some(key => !['id','issue','source','target','question','facts','evidence','pending','replyTo'].includes(key))) fail('INVALID_INPUT');
+    const strings = key => {
+      if (!Array.isArray(input[key]) || input[key].some(x => typeof x !== 'string' || !x.trim())) fail('INVALID_INPUT');
+      return input[key].map(x => x.trim());
+    };
+    return { id: text(input.id), issue: text(input.issue), source: text(input.source), target: text(input.target), question: text(input.question), facts: strings('facts'), evidence: strings('evidence'), pending: strings('pending'), replyTo: input.replyTo == null ? null : text(input.replyTo) };
+  }
+  #send(owner, id, input) {
+    const c = this.#connection(owner, id), body = this.#message(input);
+    for(const prior of this.#connections.values())if(prior.id!==id&&prior.messages.has(body.id))fail('ID_CONFLICT');
+    const existing = c.messages.get(body.id);
+    if (existing) {
+      if (existing.owner !== owner || JSON.stringify(existing.body) !== JSON.stringify(body)) fail('ID_CONFLICT');
+      return this.#receipt(owner, id, body.id);
+    }
+    const peer = [...c.grants.keys()].find(x => x !== owner);
+    const sourceGrant = c.grants.get(owner).get(body.source), targetGrant = c.grants.get(peer).get(body.target);
+    if (!sourceGrant || !targetGrant) fail('NOT_AUTHORIZED');
+    if (c.closed.has(body.issue)) fail('ISSUE_CLOSED');
+    if (body.replyTo) {
+      const parent = c.messages.get(body.replyTo);
+      if (!parent || parent.peer !== owner || parent.state !== 'delivered' || parent.body.issue !== body.issue || parent.body.target !== body.source || parent.body.source !== body.target) fail('INVALID_REPLY');
+      if ([...c.messages.values()].some(m => m.body.replyTo === body.replyTo)) fail('ALREADY_REPLIED');
+      const content = m => JSON.stringify([m.question, m.facts, m.evidence, m.pending]);
+      let ancestor = parent;
+      while (ancestor) {
+        if (content(ancestor.body) === content(body)) fail('REPLY_LOOP');
+        ancestor = c.messages.get(ancestor.body.replyTo);
+      }
+    }
+    c.messages.set(body.id, { owner, peer, body, sourceGrant, targetGrant, state: 'queued', controller: new AbortController() });
+    return this.#receipt(owner, id, body.id);
+  }
+  #inbox(owner, id, session) {
+    const c = this.#connection(owner, id);
+    if (!c.grants.get(owner).has(session)) fail('NOT_AUTHORIZED');
+    return copy([...c.messages.values()].filter(m => m.peer === owner && m.body.target === session && m.state === 'queued' && this.#valid(c, m)).map(m => m.body));
+  }
+  async #deliver(owner, id, messageId, adapter) {
+    const c = this.#connection(owner, id), m = c.messages.get(messageId);
+    if (!m || m.peer !== owner) fail('NOT_YOUR_MESSAGE');
+    if (m.state !== 'queued') return this.#receipt(owner, id, messageId);
+    if (!this.#valid(c, m)) { m.state = 'cancelled'; return this.#receipt(owner, id, messageId); }
+    if (typeof adapter !== 'function') fail('INVALID_ADAPTER');
+    m.state = 'delivering';
+    try {
+      const result = await adapter(copy(m.body), { signal: m.controller.signal });
+      // A timeout, lost receipt or revocation after dispatch is never safe to retry.
+      m.state = this.#valid(c, m) && result?.delivered === true ? 'delivered' : 'unknown';
+    } catch { m.state = 'unknown'; }
+    return this.#receipt(owner, id, messageId);
+  }
+  #claim(owner,id,messageId) {
+    const c=this.#connection(owner,id),m=c.messages.get(messageId);
+    if(!m || m.peer!==owner)fail('NOT_YOUR_MESSAGE');
+    if(m.state!=='queued')return {receipt:this.#receipt(owner,id,messageId)};
+    if(!this.#valid(c,m)){m.state='cancelled';return {receipt:this.#receipt(owner,id,messageId)};}
+    m.state='delivering';m.claimId=crypto.randomUUID();
+    return copy({claimId:m.claimId,body:m.body,scope:[id,m.sourceGrant,m.targetGrant].join('/'),receipt:this.#receipt(owner,id,messageId)});
+  }
+  #finish(owner,id,messageId,claimId,delivered) {
+    const c=this.#connection(owner,id,false),m=c.messages.get(messageId);
+    if(!m || m.peer!==owner || m.claimId!==claimId)fail('NOT_YOUR_MESSAGE');
+    if(typeof delivered!=='boolean'&&delivered!=='submitted')fail('INVALID_INPUT');
+    if(m.completion!==undefined && m.completion!==delivered)fail('ID_CONFLICT');
+    if(m.state==='delivering')m.state=this.#valid(c,m)&&delivered?(delivered==='submitted'?'submitted':'delivered'):'unknown';
+    m.completion=delivered;return this.#receipt(owner,id,messageId);
+  }
+  #acknowledge(owner,id,messageId,session) {
+    const c=this.#connection(owner,id),m=c.messages.get(messageId);
+    if(!m||m.peer!==owner||m.body.target!==session||!c.grants.get(owner).has(session))fail('NOT_YOUR_MESSAGE');
+    if(m.state==='delivered')return this.#receipt(owner,id,messageId);
+    if(!['delivering','submitted'].includes(m.state)||!this.#valid(c,m))fail('NOT_AUTHORIZED');
+    m.state='delivered';return this.#receipt(owner,id,messageId);
+  }
+  #receipt(owner, id, messageId) {
+    const c = this.#connection(owner, id, false), m = c.messages.get(messageId);
+    if (!m || (m.owner !== owner && m.peer !== owner)) fail('NOT_YOUR_MESSAGE');
+    // Receipts remain readable after revocation; no revoked message body is returned.
+    return { id: m.body.id, state: m.state };
+  }
+  #closeIssue(owner, id, issue) {
+    const c = this.#connection(owner, id); c.closed.add(text(issue)); this.#cancelInvalid(c);
+    return { state: 'closed' };
+  }
+}
+// Explicit name retained for synthetic harnesses and the existing prototype.
+const FixtureBridge = BridgeCore;
+
+
+
+const catalogs = {
+  a: [{id:'a-review',title:'产品 · 问题核对'},{id:'a-evidence',title:'产品 · 证据整理'},{id:'a-acceptance',title:'产品 · 验收记录'}],
+  b: [{id:'b-api',title:'接口 · 请求排查'},{id:'b-config',title:'接口 · 配置核对'},{id:'b-regression',title:'接口 · 回归检查'}],
+};
+const bridge = new FixtureBridge(catalogs), ends = {a:bridge.forOwner('a'), b:bridge.forOwner('b')};
+const root = document.querySelector('#codex-bridge-prototype'), screen = root.querySelector('[data-screen]');
+const escape = value => String(value).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const errors = {SELECT_SESSIONS:'请至少选择一条本人会话。',INVALID_CODE:'授权码不正确，请核对后重试。',CODE_USED:'这个授权码已使用，请生成新的授权码。',CODE_REVOKED:'这个授权码已撤销，请生成新的授权码。',OWN_CODE:'这是你生成的授权码，请由同事输入。',NOT_AUTHORIZED:'会话授权已移除，禁止继续参与。',DISCONNECTED:'连接已断开，禁止继续参与。',NOT_OWN_SESSION:'只能管理本人的会话。'};
+let side = 'a', invitation = null, connection = null, clipboard = '', last = null;
+const views = {a:{view:'home',selected:[],code:'',source:'',target:'',notice:'',error:''},b:{view:'home',selected:[],code:'',source:'',target:'',notice:'',error:''}};
+const activity = [];
+const receiptLabel = state => ({queued:'已排队，尚未送达',delivering:'正在传递',delivered:'已送达',cancelled:'已取消',unknown:'结果未知'}[state] || '待核对');
+const peer = () => side === 'a' ? 'b' : 'a';
+const button = (action, label, extra='') => `<button type="button" class="cc-button" data-action="${action}" ${extra}>${label}</button>`;
+const checkboxes = (items, selected=[], name='session') => `<fieldset class="cc-sessions"><legend>${name === 'add-session' ? '选择要加入的本人会话' : '选择本人的授权会话'}</legend>${items.map(x=>`<label class="cc-choice"><input type="checkbox" name="${name}" value="${escape(x.id)}" ${selected.includes(x.id)?'checked':''}><span>${escape(x.title)}</span></label>`).join('')}</fieldset>`;
+const message = current => `${current.error?`<p class="cc-message" data-error="true" role="alert">${escape(current.error)}</p>`:''}${current.notice?`<p class="cc-message" role="status">${escape(current.notice)}</p>`:''}`;
+function options(items, value) { return `<option value="">请选择会话</option>${items.map(x=>`<option value="${escape(x.id)}" ${x.id===value?'selected':''}>${escape(x.title)}</option>`).join('')}`; }
+function formMarkup(current) {
+  const join = current.view === 'join';
+  return `<div class="cc-content">${button('home','← 返回')}<h1>${join?'加入协作':'邀请同事协作'}</h1><p class="cc-title-sub">${join?'输入同事的授权码，再选择自己的会话。':'选择允许参与本次协作的会话。'}</p>
+  <form class="cc-form" data-form="${join?'join':'invite'}">${join?`<label class="cc-field"><span class="cc-label">一次性授权码</span><input class="cc-input" name="code" autocomplete="off" spellcheck="false" value="${escape(current.code)}" required></label>`:''}
+  ${checkboxes(ends[side].catalog(),current.selected)}<p class="cc-field-note">${join?'确认连接，即授权所选会话加入协作。':'生成授权码，即授权所选会话参与协作。'}</p>
+  <button class="cc-button cc-primary" type="submit">${join?'确认连接':'生成一次性授权码'}</button>${message(current)}</form></div>`;
+}
+function connectedMarkup(current) {
+  const state = ends[side].status(connection), unselected = ends[side].catalog().filter(x=>!state.mine.some(s=>s.id===x.id));
+  if(!state.mine.some(x=>x.id===current.source)) current.source='';
+  if(!state.peer.some(x=>x.id===current.target)) current.target='';
+  return `<div class="cc-connected"><span class="cc-connected-tag">● 已连接</span><h1>一起推进当前问题</h1><p class="cc-title-sub">双方各自管理自己的会话，选定来源与目标后协作。</p>
+  <div class="cc-grants"><section class="cc-session"><h2>我的授权会话 <span>${state.mine.length}</span></h2><ul>${state.mine.map(x=>`<li><span>${escape(x.title)}</span>${button('remove','移除',`data-session="${escape(x.id)}" aria-label="移除 ${escape(x.title)}"`)}</li>`).join('') || '<li>尚无授权会话</li>'}</ul>
+  ${unselected.length?`<details><summary>添加本人会话</summary><form data-form="add">${checkboxes(unselected,[],'add-session')}<button class="cc-button" type="submit">加入所选会话</button></form></details>`:'<p class="cc-field-note">本人会话已全部加入</p>'}</section>
+  <section class="cc-session"><h2>对方授权会话 <span>${state.peer.length}</span></h2><ul>${state.peer.map(x=>`<li>${escape(x.title)}</li>`).join('') || '<li>对方尚无授权会话</li>'}</ul><p class="cc-field-note">由对方本人管理</p></section></div>
+  <section class="cc-route"><h2>当前协作</h2><p>共同问题：请求结果不一致，请核对两端证据。</p><div class="cc-route-fields"><label class="cc-field"><span class="cc-label">来源 · 我的会话</span><select class="cc-select" name="source">${options(state.mine,current.source)}</select></label><label class="cc-field"><span class="cc-label">目标 · 对方会话</span><select class="cc-select" name="target">${options(state.peer,current.target)}</select></label></div><p class="cc-field-note">授权列表中的其他会话不会自动收到交接。</p></section>
+  <div class="cc-activity" aria-label="模拟协作记录">${activity.length?activity.map(x=>`<p>${escape(x)}</p>`).join(''):'尚无模拟交接。'}</div>${message(current)}${button('disconnect','断开连接')}</div>`;
+}
+function render(focus) {
+  const current = views[side];
+  const connected = connection ? connectedMarkup(current) : null;
+  root.querySelectorAll('[data-computer]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.computer===side)));
+  root.querySelector('[data-status]').textContent = connection?'已连接':invitation?.owner===side?'等待同事':'未连接';
+  root.querySelector('[data-status]').dataset.connected = String(Boolean(connection));
+  root.querySelector('[data-demo-exchange]').disabled = !connection || !current.source || !current.target;
+  root.querySelector('[data-demo-receive]').disabled = !connection;
+  root.querySelector('[data-demo-retry]').disabled = !last;
+  root.querySelector('[data-demo-paste]').disabled = !clipboard || current.view !== 'join' || Boolean(connection);
+  if(connection) screen.innerHTML = connected;
+  else if(invitation?.owner===side) screen.innerHTML = `<div class="cc-content"><h1>把授权码发给同事</h1><p class="cc-title-sub">同事确认连接后即可协作。</p><div class="cc-code-panel"><span>一次性授权码</span><div class="cc-code" data-code>${escape(invitation.code)}</div>${button('copy',current.notice?'再次复制授权码':'复制授权码')}<p class="cc-field-note">仅授权：${invitation.sessions.map(id=>escape(catalogs[side].find(x=>x.id===id).title)).join('、')}</p></div><p class="cc-wait">等待同事连接 · 使用后失效</p>${button('cancel','撤销授权')}${message(current)}</div>`;
+  else if(current.view==='invite' || current.view==='join') screen.innerHTML=formMarkup(current);
+  else screen.innerHTML=`<div class="cc-home"><div class="cc-home-intro"><h1>让两个 Codex，一起解决问题</h1><p class="cc-title-sub">各自选择会话，用一次性授权码连接。</p></div><div class="cc-entry-grid"><button type="button" class="cc-entry" data-action="invite" aria-label="邀请协作"><span class="cc-entry-icon" aria-hidden="true">＋</span><span class="cc-entry-name">邀请协作</span><span class="cc-entry-desc">选择我的会话，生成授权码</span></button><button type="button" class="cc-entry" data-action="join" aria-label="输入授权码"><span class="cc-entry-icon" aria-hidden="true">↔</span><span class="cc-entry-name">输入授权码</span><span class="cc-entry-desc">选择我的会话，确认连接</span></button></div><p class="cc-home-hint">授权只覆盖本人明确选择的会话。</p>${message(current)}</div>`;
+  if(focus) screen.querySelector(focus)?.focus();
+}
+function run(action, focus) {
+  views[side].error=''; views[side].notice='';
+  try { action(); } catch(error) { views[side].error=errors[error.message] || error.message; }
+  render(focus);
+}
+root.addEventListener('submit', event => {
+  event.preventDefault(); const form = event.target, data = new FormData(form), current = views[side];
+  run(() => {
+    if(form.dataset.form==='add') ends[side].add(connection,data.getAll('add-session'));
+    else {
+      current.selected=data.getAll('session');
+      if(form.dataset.form==='invite') invitation={...ends[side].invite(current.selected),owner:side};
+      else {current.code=String(data.get('code'));const result=ends[side].redeem(current.code,current.selected);connection=result.id;invitation=null;activity.length=0;}
+    }
+  }, 'h1');
+});
+root.addEventListener('change', event => {
+  if(['source','target'].includes(event.target.name)) {views[side][event.target.name]=event.target.value;render(`[name="${event.target.name}"]`);}
+});
+root.addEventListener('click', async event => {
+  const switcher=event.target.closest('[data-computer]');
+  if(switcher){side=switcher.dataset.computer;render();return;}
+  if(event.target.closest('[data-demo-paste]')){views[side].code=clipboard;render('[name="code"]');return;}
+  if(event.target.closest('[data-demo-exchange]')){run(()=>{
+    const current=views[side], body={id:crypto.randomUUID(),issue:'fixture-question',source:current.source,target:current.target,question:'请求结果不一致，请核对两端证据。',facts:['本端模拟观察，尚无真实现场验证。'],evidence:['fixture://request/1'],pending:['请对方核对本端请求。']};
+    last={owner:side,connection,body};const result=ends[side].send(connection,body);activity.push(`模拟交接已排队：${catalogs[side].find(x=>x.id===body.source).title} → ${catalogs[peer()].find(x=>x.id===body.target).title}（未送达）`);current.notice=receiptLabel(result.state);
+  });return;}
+  if(event.target.closest('[data-demo-retry]')){run(()=>{const result=ends[last.owner].send(last.connection,{...last.body,id:crypto.randomUUID()});views[side].notice=`模拟重新参与：${receiptLabel(result.state)}`;});return;}
+  if(event.target.closest('[data-demo-receive]')){
+    const currentSide=side, currentConnection=connection; let delivered=0;
+    try {
+      for(const session of ends[currentSide].status(currentConnection).mine) for(const item of ends[currentSide].inbox(currentConnection,session.id)) {
+        const result=await ends[currentSide].deliver(currentConnection,item.id,async()=>({delivered:true}));if(result.state==='delivered')delivered++;
+      }
+      views[currentSide].notice=`模拟接收 ${delivered} 条。未投递到真实 Codex。`;
+      if(delivered) activity.push(`模拟接收完成：${delivered} 条虚构交接已送达。`);
+    }catch(error){views[currentSide].error=errors[error.message]||error.message;}
+    render();return;
+  }
+  const target=event.target.closest('[data-action]');if(!target)return;
+  run(()=>{
+    const current=views[side];
+    switch(target.dataset.action){
+      case 'invite':case 'join':current.view=target.dataset.action;current.selected=[];break;
+      case 'home':current.view='home';break;
+      case 'copy':clipboard=invitation.code;current.notice='已复制到演示剪贴板；在演示工具区切换电脑后填入。';break;
+      case 'cancel':ends[side].revokeInvite(invitation.code);invitation=null;current.view='home';current.notice='授权已撤销。';break;
+      case 'remove':ends[side].remove(connection,target.dataset.session);current.notice='该会话已退出协作；旧交接不会因重新加入而恢复。';break;
+      case 'disconnect':ends[side].disconnect(connection);connection=null;invitation=null;Object.values(views).forEach(v=>{v.view='home';v.source='';v.target='';v.notice='连接已断开。再次协作请使用新授权码。';});break;
+    }
+  });
+});
+render();
+
+</script>
+</div>
+</body></html>

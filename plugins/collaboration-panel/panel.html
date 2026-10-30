@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex Bridge 协作</title>
+<style>
+:root{color-scheme:light;font:14px/1.6 'Segoe UI','Microsoft YaHei',system-ui,sans-serif;--bg:#fff;--fg:#2c323a;--muted:#626e7c;--line:#d9dfe6;--soft:#f5f6f8;--accent:#aa4723;--brand:#f58e65;--onbrand:#2d1b12;--success:#34754c;--error:#a03535;--shadow:#18202b16;--art:#bfa68f;background:var(--bg);color:var(--fg)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#191919;--fg:#e7e7e7;--muted:#aaa;--line:#454545;--soft:#242424;--accent:#ffac8c;--brand:#ff946f;--onbrand:#2b1812;--success:#99ceab;--error:#ffb0a9;--shadow:#0006;--art:#8c6a53}
+*{box-sizing:border-box}body{margin:0;min-width:0;min-height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{cursor:pointer}button,input,select,summary{outline-offset:3px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent)}button:disabled{cursor:default;opacity:.5}[hidden]{display:none!important}svg{flex:none;vertical-align:middle}button{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:4px;color:var(--fg);background:var(--bg)}button:hover:not(:disabled){background:var(--soft)}.primary{min-height:43px;padding-inline:24px;background:var(--brand);border-color:var(--brand);color:var(--onbrand);font-weight:600}.primary:hover:not(:disabled){background:var(--brand);filter:brightness(.96)}.danger{color:var(--error)}.muted{color:var(--muted)}p{margin:10px 0 20px}.app-header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:73px;padding:14px 40px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px;letter-spacing:-.3px;font-weight:600}.header-actions{display:flex;align-items:center;gap:20px}.badge{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;white-space:nowrap}.badge:before{content:'';width:5px;height:5px;background:currentColor;border-radius:50%}.badge[data-state=connected]{color:var(--success)}.icon-button{display:inline-flex;align-items:center;justify-content:center;padding:6px;border:0;background:none;width:36px;min-height:36px;color:var(--muted)}.more{position:relative}.more>summary{display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;width:36px;height:36px;color:var(--muted)}.more>summary::-webkit-details-marker{display:none}.menu{position:absolute;right:0;top:44px;z-index:5;width:230px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 28px var(--shadow);padding:8px;border-radius:6px}.menu button{display:block;width:100%;text-align:left;border:0}.menu label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px;font-size:12px;color:var(--muted)}.menu select{min-width:115px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:3px;padding:5px}.menu hr{border:0;border-top:1px solid var(--line);margin:8px 0}.workspace{position:relative;flex:1;isolation:isolate}#notice{position:relative;z-index:1;margin:18px auto 0;padding:10px 14px;max-width:952px;width:calc(100% - 128px);background:var(--soft);border-radius:4px;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}#notice:empty{display:none}#notice[data-error=true]{color:var(--error)}#screen{position:relative;z-index:1;width:100%;max-width:1080px;padding:30px 64px 56px;margin:auto;min-height:560px}.mode-switch{display:inline-flex;gap:4px;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:7px;margin-bottom:27px}.mode-button{display:flex;gap:9px;align-items:center;justify-content:center;min-width:138px;min-height:40px;padding:0 20px;border:0;background:transparent;font-size:14px;color:var(--muted)}.mode-button[aria-pressed=true]{background:var(--bg);color:var(--accent);font-weight:600;box-shadow:0 1px 4px var(--shadow)}h2{font-size:23px;font-weight:400;margin:0;line-height:1.45}h3{font-size:16px;font-weight:400;margin:0}h2+p{font-size:13px;color:var(--muted);margin:10px 0 29px;max-width:680px}.form-content{max-width:560px}.field-label{display:block;font-size:13px;margin-bottom:10px;color:var(--muted)}.select-field{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:46px;text-align:left;padding:10px 13px;font-size:13px}.select-field>span{display:flex;align-items:center;gap:9px;min-width:0}.select-field .selection-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.select-meta{color:var(--muted);white-space:nowrap;font-size:12px}.code-section{margin-top:26px}.code-label{font-size:13px;color:var(--muted)}.code-placeholder{font-size:28px;margin-top:10px;color:var(--muted)}.code{font:21px/1.7 ui-monospace,monospace;letter-spacing:1px;overflow-wrap:anywhere;user-select:all;margin:14px 0 20px}.form-content>.primary{margin-top:23px;min-width:166px}.field-note,.bottom-tip{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--muted);line-height:1.75}.field-note{margin-top:13px}.field-note svg,.bottom-tip svg{margin-top:3px}.bottom-tip{margin-top:32px;max-width:760px}.code-field{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding-right:5px}.code-field input{min-width:0;width:100%;background:transparent;color:var(--fg);border:0;padding:11px 13px;outline-offset:-3px}.code-field input::placeholder{color:var(--muted)}.next-field{margin-top:25px}.scope{display:flex;align-items:center;gap:7px;color:var(--success)}.scope-count{margin-left:auto;color:var(--muted);font-size:12px}.grants{max-width:950px}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.section-heading>span{font-size:12px;color:var(--muted)}.text-button{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--accent);padding:3px 0;font-size:12px}.table-header,.session-row{display:grid;grid-template-columns:minmax(0,1fr) 88px 44px;gap:10px;align-items:center}.table-header{padding:0 14px;color:var(--muted);font-size:11px;margin-bottom:12px}.table-header>span:last-child{text-align:right}.session-list{list-style:none;padding:0;margin:0}.session-row{padding:13px 14px;border:1px solid var(--line);border-radius:3px;min-height:72px;margin-top:8px;background:var(--soft)}.session-name{display:flex;gap:12px;align-items:center;min-width:0}.session-name>span{min-width:0;overflow-wrap:anywhere}.session-name strong{font-size:13px;font-weight:400;display:block}.session-name small{display:block;font-size:11px;color:var(--muted);margin-top:5px}.grant-state{color:var(--success);font-size:12px;white-space:nowrap}.session-row .text-button{justify-self:end}.lock{justify-self:end;color:var(--muted)}.peer-heading{margin-top:28px}.peer-list .session-row{background:var(--bg)}.empty-list{padding:18px 14px;color:var(--muted);font-size:13px;border:1px solid var(--line);border-radius:3px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.actions button{font-size:12px}.app-footer{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:20px 40px 24px 64px;color:var(--muted);font-size:11px}.footer-note{display:flex;gap:6px;align-items:flex-start}.footer-note svg{margin-top:3px}.app-footer>span:last-child{white-space:nowrap}.background-art{position:absolute;right:-10px;bottom:0;width:390px;max-width:46%;color:var(--art);opacity:.35;pointer-events:none;z-index:-1}.workspace.connected .background-art{display:none}.confirmation{margin-top:24px;padding:20px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}.confirmation p{margin:0 0 16px}.confirmation .actions{margin:0}.waiting-sessions{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.unavailable{max-width:650px;padding:16px 18px;background:var(--soft);border:1px solid var(--line);border-radius:4px;margin-bottom:26px}.unavailable p{margin:0}.unavailable+h2{font-size:20px}dialog{max-width:calc(100vw - 32px);width:480px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--fg);box-shadow:0 16px 60px var(--shadow)}dialog::backdrop{background:#18202b80}dialog header{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}dialog h2{font-size:16px}dialog .dialog-body{padding:18px 23px}dialog p{font-size:12px;color:var(--muted);margin:0 0 18px}.choices{display:grid;gap:0;max-height:min(45dvh,360px);overflow:auto}.choice{display:flex;align-items:center;gap:12px;padding:15px 9px;border-top:1px solid var(--line);overflow-wrap:anywhere;font-size:13px}.choice input{accent-color:var(--brand);width:16px;height:16px;flex:none}.choice span{min-width:0}.selection-explainer{font-size:11px;color:var(--muted);line-height:1.8;margin-top:16px}dialog footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 23px;border-top:1px solid var(--line)}dialog footer>span{font-size:12px;color:var(--muted)}dialog .primary{min-height:37px;padding-inline:18px;font-size:13px}
+@media(min-width:1200px){.app-header{padding-inline:max(40px,calc((100vw - 1000px)/2))}.app-footer{padding-inline:max(64px,calc((100vw - 952px)/2))}}
+@media(max-width:700px){.app-header{padding-inline:24px}#screen{padding:28px 32px 40px}#notice{width:calc(100% - 64px)}.app-footer{padding:20px 32px}.background-art{opacity:.2;max-width:43%}.header-actions{gap:14px}}
+@media(max-width:440px){.app-header{padding:12px 16px;min-height:64px}h1{font-size:16px}.header-actions{gap:10px}#screen{padding:24px 20px 32px;min-height:540px}#notice{width:calc(100% - 40px)}.mode-switch{display:flex;width:100%;margin-bottom:24px}.mode-button{min-width:0;flex:1;padding:0 6px;gap:7px;font-size:13px}h2{font-size:21px}.select-field{padding-inline:9px;gap:8px;font-size:12px}.select-field>span{gap:6px}.select-meta{font-size:11px}.background-art{display:none}.field-note,.bottom-tip{font-size:11px}.scope{flex-wrap:wrap;font-size:12px}.scope-count{font-size:11px}.table-header,.session-row{grid-template-columns:minmax(0,1fr) 53px 32px;gap:5px;padding-inline:9px}.session-name{gap:7px}.session-name svg{width:16px}.session-name strong{font-size:12px}.grant-state{font-size:10px}.section-heading h3{font-size:15px}.section-heading>span{font-size:10px}.session-row .text-button{font-size:11px}.app-footer{padding:18px 20px;font-size:10px;gap:14px}.code{font-size:18px;letter-spacing:.5px}dialog .dialog-body{padding:18px 16px}dialog footer{padding:16px}.menu{width:215px}dialog footer>span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="app-header"><h1>Codex Bridge</h1><div class="header-actions"><span class="badge" id="connection-state">正在连接</span><details class="more" id="more"><summary aria-label="更多操作"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="menu"><button id="refresh" disabled>核对状态</button><button id="expand" disabled>展开面板</button><button id="pin" disabled>固定悬浮</button><button id="confirmation-check" disabled hidden>检查确认窗口</button><label>外观<select id="theme" aria-label="外观主题"><option value="system">跟随 Codex</option><option value="light">浅色</option><option value="dark">深色</option></select></label><hr><button id="local-stop" class="danger" hidden>停止本机协作</button></div></details></div></header>
+<div class="workspace"><p id="notice" role="status" aria-live="polite"></p><main id="screen"><h2>正在加载协作空间</h2></main><svg class="background-art" viewBox="0 0 720 560" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g opacity=".45"><path d="M80 418 386 492 657 350M80 446 386 520 657 378M140 389 446 463 657 352M188 370 494 444M236 350 542 424"/></g><path d="m371 100 235 53v162l-235-53zM384 115l209 48v130l-209-47zM477 286l22 5v64l-22-5zM450 348l75 18-43 23-75-19zM132 242l226 51v160l-226-51zM146 257l198 45v129l-198-44zM233 426l22 5v58l-22-5zM207 484l75 17-43 23-74-19z"/><path d="M245 257c30-110 80-125 166-75" stroke-dasharray="4 8"/><path d="m400 169 14 14-18 3M436 200l70 16v35l-47-10-16 6v-12l-7-2zM451 216l39 9m-39 2 25 6"/></svg></div>
+<footer class="app-footer"><span class="footer-note"><svg width="12" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span id="environment">双方各自确认授权</span></span><span>Codex 会话协作</span></footer>
+<dialog id="session-dialog" aria-labelledby="picker-title"><header><h2 id="picker-title">选择本次参与的会话</h2><button type="button" class="icon-button" id="picker-close" aria-label="关闭会话选择">×</button></header><div class="dialog-body"><p>只选择你本人允许参与协作的会话。</p><div class="choices" id="picker-choices"></div><div class="selection-explainer" id="picker-explainer">此处只保存选择；生成协作码或连接时，再由本人确认授权。</div></div><footer><span id="picker-count">已选 0 条会话</span><button type="button" class="primary" id="picker-save">使用所选会话</button></footer></dialog>
+<script>
+(() => {
+  const $=selector=>document.querySelector(selector),supported=['inline','pip','fullscreen'];
+  const escape=value=>String(value).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+  const paths={message:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',invite:'<path d="M12 16V3m-5 5 5-5 5 5M4 21h16"/>',join:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M3 12h12m-5-5 5 5-5 5"/>',chevron:'<path d="m6 9 6 6 6-6"/>',shield:'<path d="m12 3 8 4v6c0 5-8 8-8 8s-8-3-8-8V7zM8 12l3 3 5-6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>',lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',refresh:'<path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/>',paste:'<rect x="8" y="7" width="12" height="14" rx="2"/><path d="M16 7V4H4v13h4M11 3h2"/>'};
+  const icon=(name,size=17)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+  const pending=new Map();let nextId=0,ready=false,context={},state=null,view='invite',pendingOperation=null,reading=false,checkingConfirmation=false,switching=false,modeRevision=0,viewEpoch=0,pickerPurpose='invite',returnFocus=null;
+  const draft={sessions:[],code:''};
+  const media=matchMedia('(prefers-color-scheme: dark)');let theme='system';
+  try{const stored=localStorage.getItem('codex-bridge-theme');if(['system','light','dark'].includes(stored))theme=stored;}catch{}
+  function applyTheme(){document.documentElement.dataset.theme=theme==='system'?(['light','dark'].includes(context.theme)?context.theme:media.matches?'dark':'light'):theme;$('#theme').value=theme;}
+  applyTheme();media.addEventListener('change',applyTheme);
+  $('#theme').addEventListener('change',()=>{theme=$('#theme').value;try{localStorage.setItem('codex-bridge-theme',theme);}catch{}applyTheme();});
+  document.addEventListener('click',event=>{if(!$('#more').contains(event.target))$('#more').open=false;});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('#session-dialog').open)$('#more').open=false;});
+  const notify=(text,error=false)=>{$('#notice').textContent=text;$('#notice').dataset.error=String(error);};
+  const request=(method,params)=>new Promise((resolve,reject)=>{const id=++nextId;pending.set(id,{resolve,reject});parent.postMessage({jsonrpc:'2.0',id,method,params},'*');});
+  const call=(name,args)=>request('tools/call',{name,arguments:args});
+  const action=(name,label,cls='',disabled=false)=>`<button type="button" data-action="${name}" class="${cls}" ${disabled?'disabled':''}>${label}</button>`;
+  const modeSwitch=(join,disabled=false)=>`<nav class="mode-switch" aria-label="协作方式">${action('invite',icon('invite')+'邀请同事','mode-button',disabled).replace('class="mode-button"',`class="mode-button" aria-pressed="${!join}"`)}${action('join',icon('join')+'加入同事','mode-button',disabled).replace('class="mode-button"',`class="mode-button" aria-pressed="${join}"`)}</nav>`;
+  function selectionField(){const selected=state.catalog.filter(item=>draft.sessions.includes(item.id));return `<span class="field-label">${view==='join'?'我参与的会话':'本次参与的会话'}</span><button type="button" class="select-field" data-action="choose-sessions" aria-haspopup="dialog"><span>${icon('message')}<span class="selection-title">${escape(selected[0]?.title||'选择本次参与的会话')}</span></span><span class="select-meta">${selected.length?selected.length+' 条会话':''} ${icon('chevron',14)}</span></button>`;}
+  const privacy=()=>`<div class="field-note">${icon('shield',14)}<span>操作前，由你确认本次参与的会话。</span></div>`;
+  const tip=text=>`<div class="bottom-tip">${icon('info',14)}<span>${text}</span></div>`;
+  const sessionRow=(item,own)=>`<li class="session-row"><span class="session-name">${icon('message',19)}<span><strong>${escape(item.title)}</strong><small>${own?'本人授权的会话':'同事的会话'}</small></span></span><span class="grant-state">• 已授权</span>${own?`<button class="text-button" data-action="remove" data-session="${escape(item.id)}" aria-label="移除 ${escape(item.title)}">移除</button>`:`<span class="lock" aria-label="由对方本人管理">${icon('lock',15)}</span>`}</li>`;
+  function adopt(next){
+    if(!next||!Array.isArray(next.catalog)||!Number.isInteger(next.revision))throw new Error('INVALID_STATE');
+    if(state?.bootId===next.bootId&&next.revision<state.revision)return;
+    state=next;draft.sessions=draft.sessions.filter(id=>next.catalog.some(s=>s.id===id));
+    if(next.pendingOperationId&&!pendingOperation)pendingOperation={operationId:next.pendingOperationId,bootId:next.bootId};
+    if($('#session-dialog').open)$('#session-dialog').close();
+  }
+  function updateSubmit(){const button=$('#screen button[type=submit]');if(button)button.disabled=!ready||!state?.available||!!pendingOperation||reading||checkingConfirmation||!draft.sessions.length||(view==='join'&&!draft.code.trim());}
+  function render(){
+    const mode=context.displayMode,expanded=['pip','fullscreen'].includes(mode),modes=context.availableDisplayModes||[];
+    $('#refresh').disabled=!ready||reading||checkingConfirmation;$('#expand').disabled=!ready||switching||!modes.includes('fullscreen')||mode==='fullscreen';$('#pin').disabled=!ready||switching||!modes.includes('pip')||mode==='pip';
+    $('#confirmation-check').hidden=!state||state.fixture;$('#confirmation-check').disabled=!ready||reading||checkingConfirmation||!!pendingOperation;
+    $('#local-stop').hidden=!state?.localStopAvailable;$('#local-stop').disabled=!ready;
+    $('#environment').textContent=state?.fixture?'本地演练 · 仅虚构会话 · 不连接真实 Codex':state?.deliveryLimit===0?'面板验收 · 仅授权操作 · 不发送消息或启动模型':state?.deliveryLimit?'本机最多自动交接 '+state.deliveryLimit+' 次，可能使用账户额度；达到上限后停止。':'双方各自确认授权';
+    if(state?.fixture&&Number.isInteger(state.deliveryLimit)){
+      const limit=document.createElement('span');limit.textContent=state.deliveryLimit===0?'面板验收 · 仅授权操作 · 不发送消息或启动模型':'本机最多自动交接 '+state.deliveryLimit+' 次，可能使用账户额度；达到上限后停止。';
+      $('#environment').append(document.createElement('br'),limit);
+    }
+    const connected=state?.connection?.state==='connected',status=connected?'connected':state?.invitation?'waiting':state?.connection?.state==='disconnected'?'disconnected':'idle';
+    $('#connection-state').textContent={connected:'已连接',waiting:'等待同事',disconnected:'已断开',idle:'未连接'}[status];$('#connection-state').dataset.state=status;
+    $('.workspace').classList.toggle('connected',connected);
+    const screen=$('#screen');
+    if(!ready||!state){screen.innerHTML='<h2>正在加载协作空间</h2>';return;}
+    if(!expanded){screen.innerHTML='<h2>打开协作面板</h2><p>从组件标题旁的原生入口或更多菜单展开，即可开始协作。</p>'+action('expand','展开面板','primary');return;}
+    if(connected){
+      const mine=state.connection.mine,peer=state.connection.peer,extra=state.catalog.filter(s=>!mine.some(m=>m.id===s.id));
+      screen.innerHTML=`<h2 tabindex="-1">本次协作</h2><p class="scope">已连接同事的 Codex<span class="scope-count">本人 ${mine.length} 条 · 对方 ${peer.length} 条</span></p><div class="grants"><div class="section-heading"><h3>我的授权会话 · ${mine.length}</h3>${action('add-sessions','＋ 添加会话','text-button',!extra.length)}</div><div class="table-header"><span>会话名称</span><span>状态</span><span>操作</span></div><ul class="session-list">${mine.map(s=>sessionRow(s,true)).join('')||'<li class="empty-list">尚无授权会话</li>'}</ul><div class="section-heading peer-heading"><h3>对方授权会话 · ${peer.length}</h3><span>由对方本人管理</span></div><ul class="session-list peer-list">${peer.map(s=>sessionRow(s,false)).join('')||'<li class="empty-list">对方尚无授权会话</li>'}</ul></div><div class="actions">${action('refresh',icon('refresh',15)+' 核对状态')}${action('disconnect-confirm','断开连接')}</div>${tip('关闭面板不会主动断开；断开连接会结束本次双方协作。')}`;
+    }else if(state.invitation){
+      const invite=state.invitation;
+      screen.innerHTML=`<h2 tabindex="-1">把协作码分享给同事</h2><p>同事选择本人的会话并确认后，即可连接。</p><section class="form-content"><span class="code-label">本次一次性协作码</span><div class="code" data-code>${escape(invite.code)}</div>${action('copy','复制协作码','primary')}<p class="waiting-sessions">仅授权：${invite.sessions.map(id=>escape(state.catalog.find(s=>s.id===id)?.title||'已移除会话')).join('、')}</p><div class="actions">${action('refresh','核对状态')}${action('cancel','撤销邀请')}</div></section>${tip('等待同事连接 · 协作码使用一次后失效。')}`;
+    }else{
+      const join=view==='join';if(!join)view='invite';
+      screen.innerHTML=modeSwitch(join,!state.available)+(!state.available?`<section class="unavailable"><p>${escape(state.notice||'真实会话连接尚未配置，暂不能发起协作。')}</p></section>`:'')+`<h2 tabindex="-1">${join?'连接同事的 Codex':'发起一次协作'}</h2><p>${join?'粘贴同事发来的协作码，再选择本人的会话。':'选择本人的会话，生成一次性协作码。'}</p><form class="form-content" data-form="${view}">${join?`<label class="field-label" for="invite-code">同事的协作码</label><div class="code-field"><input id="invite-code" name="code" type="text" placeholder="粘贴同事的一次性协作码" value="${escape(draft.code)}" autocomplete="off" spellcheck="false" required><button type="button" class="icon-button" data-action="paste" aria-label="粘贴协作码">${icon('paste',17)}</button></div><div class="next-field">${selectionField()}</div>`:selectionField()+`<div class="code-section"><span class="code-label">本次协作码</span><div class="code-placeholder">尚未生成</div></div>`}<button type="submit" class="primary">${join?'连接同事':'生成协作码'}</button>${privacy()}</form>${tip(join?'仅加入本次协作，不开放其他聊天或本机控制权限。':'协作码使用一次后失效，同事只能参与已授权会话。')}`;
+      if(!state.available)screen.querySelectorAll('button,input').forEach(el=>el.disabled=true);
+    }
+    if(view==='disconnect-confirm'&&connected)screen.innerHTML+='<section class="confirmation" role="group" aria-label="确认断开"><p>断开后，双方所有会话退出本次协作。再次连接需要新的协作码。</p><div class="actions">'+action('disconnect','确认断开','danger')+action('keep-connected','保持连接')+'</div></section>';
+    if(pendingOperation||checkingConfirmation||reading)screen.querySelectorAll('button,input').forEach(el=>el.disabled=true);
+    updateSubmit();
+  }
+  async function refresh(){
+    if(reading||checkingConfirmation||!ready)return;reading=true;render();const operation=pendingOperation,epoch=viewEpoch;
+    try{
+      const result=await call('bridge_panel_status',operation?{operationId:operation.operationId}:{}),next=result._meta?.panel;
+      if(epoch!==viewEpoch)return;adopt(next);
+      if(operation&&pendingOperation===operation){
+        if(next.pendingOperationId){pendingOperation={operationId:next.pendingOperationId,bootId:next.bootId};notify('操作结果仍未确认；可继续核对状态，或停止本机协作。',true);}
+        else if(next.bootId!==operation.bootId){pendingOperation=null;view='invite';notify('连接服务已重新启动，请重新选择会话并授权。',true);}
+        else if(next.operationStatus==='applied'){pendingOperation=null;view='invite';draft.code='';draft.sessions=[];notify('已核对，这次操作已完成。');}
+        else notify('这次操作的结果仍未确认；已保留当前状态，请勿重新提交。',true);
+      }else notify(next.pendingOperationId?'上次操作结果尚未确认；可核对状态或停止本机协作。':next.notice||'连接状态已更新。');
+    }catch{notify('暂时无法核对状态；没有重新执行任何授权操作。',true);}
+    finally{reading=false;render();}
+  }
+  async function mutate(command){
+    if(pendingOperation||reading||checkingConfirmation||!state)return;
+    const operation={operationId:crypto.randomUUID(),bootId:state.bootId,revision:state.revision,command};pendingOperation=operation;notify('正在处理；如等待较久，可用“核对状态”确认结果。');render();
+    try{
+      const result=await call('bridge_panel_action',operation);if(pendingOperation!==operation)return;
+      adopt(result._meta?.panel);pendingOperation=state.pendingOperationId?{operationId:state.pendingOperationId,bootId:state.bootId}:null;
+      if(result.isError)notify(result.content?.find(x=>x.type==='text')?.text||'操作未完成，请核对状态。',true);
+      else{view='invite';draft.code='';draft.sessions=[];notify(command.action==='remove'?'该会话已退出协作。':command.action==='disconnect'?'连接已断开。再次协作请使用新协作码。':'操作已完成。');}
+    }catch{if(pendingOperation===operation)notify('操作结果暂未确认。请用“核对状态”查询，不要重新提交。',true);}
+    finally{render();}
+  }
+  function openPicker(purpose){
+    if(!state?.available||pendingOperation||checkingConfirmation||reading)return;
+    pickerPurpose=purpose;returnFocus=document.activeElement;
+    const mine=state.connection?.mine||[],items=purpose==='add'?state.catalog.filter(s=>!mine.some(m=>m.id===s.id)):state.catalog;
+    $('#picker-title').textContent=purpose==='add'?'添加本人会话':'选择本次参与的会话';
+    $('#picker-choices').innerHTML=items.map(s=>`<label class="choice"><input type="checkbox" name="session" value="${escape(s.id)}" ${purpose!=='add'&&draft.sessions.includes(s.id)?'checked':''}><span>${escape(s.title)}</span></label>`).join('')||'<p>暂无可选择的会话</p>';
+    $('#picker-explainer').textContent=purpose==='add'?'点击加入后，由本人确认新增授权范围。':'此处只保存选择；生成协作码或连接时，再由本人确认授权。';
+    $('#picker-save').textContent=purpose==='add'?'加入所选会话':'使用所选会话';updatePicker();$('#session-dialog').showModal();
+  }
+  function updatePicker(){const count=$('#picker-choices').querySelectorAll('input:checked').length;$('#picker-count').textContent='已选 '+count+' 条会话';$('#picker-save').disabled=!count;}
+  $('#picker-choices').addEventListener('change',updatePicker);
+  $('#picker-close').addEventListener('click',()=>$('#session-dialog').close());
+  $('#session-dialog').addEventListener('close',()=>{if(returnFocus?.isConnected)returnFocus.focus();});
+  $('#picker-save').addEventListener('click',()=>{const sessions=[...$('#picker-choices').querySelectorAll('input:checked')].map(x=>x.value);if(!sessions.length)return;$('#session-dialog').close();if(pickerPurpose==='add')void mutate({action:'add',sessions});else{draft.sessions=sessions;render();$('#screen [data-action=choose-sessions]')?.focus();}});
+  $('#confirmation-check').addEventListener('click',async()=>{
+    if(!ready||reading||checkingConfirmation||pendingOperation)return;
+    checkingConfirmation=true;const epoch=viewEpoch;notify('正在请求确认窗口。此检查不授权会话、不生成协作码、不发送消息。');render();
+    try{const result=await call('bridge_confirmation_check',{});if(epoch===viewEpoch)notify(result.content?.find(x=>x.type==='text')?.text||'未取得窗口检查结果；没有变更授权。',result.structuredContent?.status!=='confirmed');}
+    catch{if(epoch===viewEpoch)notify('未取得窗口检查结果；没有变更授权。',true);}finally{checkingConfirmation=false;render();}
+  });
+  async function changeMode(mode){
+    if(switching||!context.availableDisplayModes?.includes(mode))return;switching=true;const revision=modeRevision;render();
+    try{const result=await request('ui/request-display-mode',{mode});if(revision===modeRevision&&supported.includes(result?.mode))context.displayMode=result.mode;}
+    catch{notify('客户端未完成展开，请使用组件标题旁的原生入口。',true);}finally{switching=false;render();}
+  }
+  addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.jsonrpc!=='2.0')return;const message=event.data;
+    if(message.method==='ui/notifications/host-context-changed'){if(Object.hasOwn(message.params||{},'displayMode'))modeRevision++;context={...context,...message.params};applyTheme();render();return;}
+    const item=pending.get(message.id);if(item){pending.delete(message.id);message.error?item.reject(new Error('HOST_ERROR')):item.resolve(message.result);}
+  });
+  $('#refresh').addEventListener('click',refresh);$('#expand').addEventListener('click',()=>changeMode('fullscreen'));$('#pin').addEventListener('click',()=>changeMode('pip'));
+  $('#local-stop').addEventListener('click',async()=>{
+    viewEpoch++;pendingOperation=null;view='invite';if($('#session-dialog').open)$('#session-dialog').close();notify('正在停止本机协作。');
+    try{const result=await call('bridge_local_stop',{});adopt(result._meta?.panel);notify('本机协作已停止。重新参与需要本人重新授权。');}catch{notify('停止结果尚未确认，请核对状态。',true);}finally{render();}
+  });
+  $('#screen').addEventListener('input',event=>{if(event.target.name==='code'){draft.code=event.target.value;updateSubmit();}});
+  $('#screen').addEventListener('submit',event=>{event.preventDefault();if(!draft.sessions.length){notify('请至少选择一条本人的会话。',true);return;}const type=event.target.dataset.form;void mutate(type==='join'?{action:'join',code:draft.code.trim(),sessions:[...draft.sessions]}:{action:'invite',sessions:[...draft.sessions]});});
+  $('#screen').addEventListener('click',async event=>{
+    const target=event.target.closest('[data-action]');if(!target||target.disabled||pendingOperation||checkingConfirmation||reading)return;const name=target.dataset.action;
+    if(['invite','join','disconnect-confirm'].includes(name)){view=name;notify('');render();$('#screen h2')?.focus();}
+    else if(name==='choose-sessions')openPicker(view);
+    else if(name==='add-sessions')openPicker('add');
+    else if(name==='expand')void changeMode('fullscreen');
+    else if(name==='refresh')void refresh();
+    else if(name==='keep-connected'){view='invite';render();}
+    else if(name==='paste'){try{draft.code=await navigator.clipboard.readText();$('#invite-code').value=draft.code;updateSubmit();}catch{notify('请直接将协作码粘贴到输入框。');}$('#invite-code')?.focus();}
+    else if(name==='copy'){try{await navigator.clipboard.writeText(state.invitation.code);notify('协作码已复制。');}catch{notify('无法访问剪贴板，请选中协作码手动复制。',true);}}
+    else if(name==='remove')await mutate({action:'remove',session:target.dataset.session});
+    else if(name==='cancel'||name==='disconnect')await mutate({action:name});
+  });
+  if(parent===window){$('#screen').innerHTML='<h2>请从 Codex 打开协作面板</h2><p>独立打开 HTML 不会连接或授权任何会话。</p>';return;}
+  request('ui/initialize',{appInfo:{name:'codex-bridge-panel',version:'0.4.3'},appCapabilities:{availableDisplayModes:supported},protocolVersion:'2026-01-26'}).then(async result=>{
+    context=result.hostContext||{};applyTheme();ready=true;parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/initialized',params:{}},'*');await refresh();if(!['pip','fullscreen'].includes(context.displayMode)&&context.availableDisplayModes?.includes('fullscreen'))void changeMode('fullscreen');
+  }).catch(()=>notify('无法连接客户端，请重新打开面板。',true));
+})();
+</script></body></html>

@@ -1,0 +1,43 @@
+{
+  "at": "2026-10-20T10:53:01.022Z",
+  "kind": "light skin design only",
+  "checks": [
+    {
+      "screen": "05-invite-light",
+      "width": 1360,
+      "height": 910,
+      "backgroundLoaded": true,
+      "overflow": []
+    },
+    {
+      "screen": "06-join-light",
+      "width": 1360,
+      "height": 910,
+      "backgroundLoaded": true,
+      "overflow": []
+    },
+    {
+      "screen": "07-connected-light",
+      "width": 1360,
+      "height": 910,
+      "backgroundLoaded": true,
+      "overflow": []
+    },
+    {
+      "screen": "08-session-picker-light",
+      "width": 1360,
+      "height": 910,
+      "backgroundLoaded": true,
+      "overflow": []
+    }
+  ],
+  "productFilesUnchanged": true,
+  "productFileHashes": {
+    "src/panel-mcp.mjs": "51027d6f76693f5ace6842b4898cc3351cde2252967a2e203624f2c9bcf52cf2",
+    "plugins/collaboration-panel/panel.html": "ac290d4a298c4cff4d191ee0b18831ba8872b99e48c090a7a4df6bf989b56b55",
+    "package.json": "9172c75638159856d9c1c73259bcddd3d55c9e25d796e32003bcabbdc892dfba",
+    "plugins/collaboration-panel/.codex-plugin/plugin.json": "8f3b90ca375393d95367c16d07ec8fd89260ef71226393fe5427d207e53145ec"
+  },
+  "proposedDefault": "follow Codex host theme; manual light/dark override",
+  "themeApproval": "pending"
+}

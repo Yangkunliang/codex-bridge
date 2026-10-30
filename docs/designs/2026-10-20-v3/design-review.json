@@ -1,0 +1,109 @@
+{
+  "at": "2026-10-20T11:00:23.964Z",
+  "kind": "isolated design only",
+  "defaultMode": "invite",
+  "modeSelection": "two adjacent buttons, one form at a time",
+  "sidebar": false,
+  "checks": [
+    {
+      "screen": "01-invite",
+      "width": 1360,
+      "height": 910,
+      "sidebarCount": 0,
+      "selectedMode": "invite",
+      "forms": 1,
+      "backgroundLoaded": true,
+      "overflow": [],
+      "contentBottom": 724,
+      "footerTop": 768
+    },
+    {
+      "screen": "02-join",
+      "width": 1360,
+      "height": 910,
+      "sidebarCount": 0,
+      "selectedMode": "join",
+      "forms": 1,
+      "backgroundLoaded": true,
+      "overflow": [],
+      "contentBottom": 724,
+      "footerTop": 768
+    },
+    {
+      "screen": "03-connected",
+      "width": 1360,
+      "height": 910,
+      "sidebarCount": 0,
+      "selectedMode": "connected",
+      "forms": 0,
+      "backgroundLoaded": true,
+      "overflow": [],
+      "contentBottom": 724,
+      "footerTop": 768
+    },
+    {
+      "screen": "04-session-picker",
+      "width": 1360,
+      "height": 910,
+      "sidebarCount": 0,
+      "selectedMode": "invite",
+      "forms": 1,
+      "backgroundLoaded": true,
+      "overflow": [],
+      "contentBottom": 724,
+      "footerTop": 768
+    },
+    {
+      "screen": "01-invite",
+      "kind": "responsive",
+      "width": 780,
+      "scrollWidth": 780,
+      "overflow": []
+    },
+    {
+      "screen": "02-join",
+      "kind": "responsive",
+      "width": 780,
+      "scrollWidth": 780,
+      "overflow": []
+    },
+    {
+      "screen": "03-connected",
+      "kind": "responsive",
+      "width": 780,
+      "scrollWidth": 780,
+      "overflow": []
+    },
+    {
+      "screen": "01-invite",
+      "kind": "responsive",
+      "width": 375,
+      "scrollWidth": 375,
+      "overflow": []
+    },
+    {
+      "screen": "02-join",
+      "kind": "responsive",
+      "width": 375,
+      "scrollWidth": 375,
+      "overflow": []
+    },
+    {
+      "screen": "03-connected",
+      "kind": "responsive",
+      "width": 375,
+      "scrollWidth": 375,
+      "overflow": []
+    }
+  ],
+  "localModeSwitch": true,
+  "productFilesUnchanged": true,
+  "productFilesMatchV2Baseline": true,
+  "productFileHashes": {
+    "src/panel-mcp.mjs": "51027d6f76693f5ace6842b4898cc3351cde2252967a2e203624f2c9bcf52cf2",
+    "plugins/collaboration-panel/panel.html": "ac290d4a298c4cff4d191ee0b18831ba8872b99e48c090a7a4df6bf989b56b55",
+    "package.json": "9172c75638159856d9c1c73259bcddd3d55c9e25d796e32003bcabbdc892dfba",
+    "plugins/collaboration-panel/.codex-plugin/plugin.json": "8f3b90ca375393d95367c16d07ec8fd89260ef71226393fe5427d207e53145ec"
+  },
+  "approval": "pending"
+}

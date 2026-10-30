@@ -1,0 +1,53 @@
+{
+  "at": "2026-10-20T10:37:13.746Z",
+  "kind": "isolated design render; not plugin integration proof",
+  "checks": [
+    {
+      "screen": "01-home-sidebar",
+      "width": 1600,
+      "height": 1072,
+      "overflow": [],
+      "png": {
+        "width": 2400,
+        "height": 1608,
+        "format": "png"
+      }
+    },
+    {
+      "screen": "02-connected",
+      "width": 1600,
+      "height": 1085,
+      "overflow": [],
+      "png": {
+        "width": 2400,
+        "height": 1628,
+        "format": "png"
+      }
+    },
+    {
+      "screen": "03-panel-feedback",
+      "width": 1600,
+      "height": 1080,
+      "overflow": [],
+      "png": {
+        "width": 2400,
+        "height": 1620,
+        "format": "png"
+      }
+    }
+  ],
+  "productFileHashes": {
+    "plugins/collaboration-panel/panel.html": "ac290d4a298c4cff4d191ee0b18831ba8872b99e48c090a7a4df6bf989b56b55",
+    "src/panel-mcp.mjs": "51027d6f76693f5ace6842b4898cc3351cde2252967a2e203624f2c9bcf52cf2",
+    "package.json": "9172c75638159856d9c1c73259bcddd3d55c9e25d796e32003bcabbdc892dfba",
+    "plugins/collaboration-panel/.codex-plugin/plugin.json": "8f3b90ca375393d95367c16d07ec8fd89260ef71226393fe5427d207e53145ec"
+  },
+  "sideEntryImplemented": false,
+  "productUiChanged": false,
+  "approval": "pending",
+  "contrast": {
+    "primaryOnWhite": 4.64,
+    "mutedOnWhite": 5.02,
+    "primaryTextOnWhite": 14.41
+  }
+}

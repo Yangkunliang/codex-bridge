@@ -1,0 +1,6 @@
+{
+  "name": "codex-bridge-compatibility-probe",
+  "version": "0.1.3",
+  "description": "Local MCP Apps side-panel probe using fictional sessions only. No Codex history access or message sending.",
+  "mcpServers": "./.mcp.json"
+}

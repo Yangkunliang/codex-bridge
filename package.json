@@ -1,0 +1,31 @@
+{
+  "name": "codex-bridge",
+  "version": "0.4.3",
+  "private": true,
+  "type": "module",
+  "description": "Owner-authorized Codex desktop collaboration with durable receipts and an authenticated relay",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:acceptance": "node scripts/verify-acceptance.mjs",
+    "test:ui": "node scripts/verify-ui.mjs",
+    "test:probe-ui": "node scripts/verify-probe-ui.mjs",
+    "test:panel-ui": "node scripts/verify-panel-ui.mjs",
+    "build:prototype": "node scripts/build-prototype.mjs",
+    "build:probe": "node scripts/package-probe.mjs",
+    "build:panel": "node scripts/package-panel.mjs",
+    "build:release": "powershell -NoProfile -File scripts/package-release.ps1",
+    "panel:stdio": "node src/run-panel.mjs",
+    "relay": "node scripts/run-relay.mjs",
+    "probe:desktop": "node scripts/probe-desktop-tools.mjs",
+    "probe:client": "node scripts/probe-client.mjs",
+    "preview": "node scripts/preview.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "2.0.3",
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "zod": "4.6.7"
+  }
+}
